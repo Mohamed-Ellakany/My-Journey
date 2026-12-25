@@ -6,24 +6,28 @@
     <title>Mohamed Esam Ellakany - My Journey</title>
     <meta
       name="description"
-      content="Official interactive 3D portfolio of Mohamed Esam Ellakany (محمد عصام اللقاني) — Full-Stack Software Engineer specializing in C#, ASP.NET Core (.NET 10), Angular, SQL Server, Redis, Docker, Clean Architecture, and AI/RAG (Microsoft Semantic Kernel). Ranked #1 at ITI."
+      content="Official interactive 3D portfolio of Mohamed Esam Ellakany (محمد عصام اللقاني) — Software Engineer specializing in C#, ASP.NET Core (.NET 10), Angular, SQL Server, Redis, Docker, Clean Architecture, and AI/RAG (Microsoft Semantic Kernel). Ranked #1 at ITI."
     />
     <meta
       name="keywords"
-      content="Mohamed Esam Ellakany, Mohamed Ellakany, محمد عصام اللقاني, محمد اللقاني, Software Engineer, Full-Stack Developer, .NET Developer, ASP.NET Core, C#, Angular, SQL Server, Redis, AI, RAG, Semantic Kernel, ITI, Orange Digital Center, Route Academy, GreenMind, Shoryan, Shopiva, Egypt"
+      content="Mohamed Esam Ellakany, Mohamed Ellakany, محمد عصام اللقاني, محمد اللقاني, Software Engineer, .NET Developer, ASP.NET Core, C#, Angular, SQL Server, Redis, AI, RAG, Semantic Kernel, ITI, Orange Digital Center, Route Academy, GreenMind, Shoryan, Shopiva, Egypt"
     />
     <meta name="author" content="Mohamed Esam Ellakany" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <meta name="theme-color" content="#090b10" />
+    <link rel="canonical" href="https://mohamed-ellakany.vercel.app/" />
 
-    <!-- Open Graph / LinkedIn / WhatsApp / Facebook -->
+    <!-- Open Graph / LinkedIn / WhatsApp / Facebook (absolute URLs required by crawlers) -->
     <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://mohamed-ellakany.vercel.app/" />
     <meta property="og:title" content="Mohamed Esam Ellakany - My Journey" />
     <meta
       property="og:description"
       content="Explore Mohamed Ellakany's career journey, projects (GreenMind, Shoryan, Shopiva, Talabat), certificates, and CV inside an interactive 3D portfolio."
     />
-    <meta property="og:image" content="./images/og-cover.png" />
+    <meta property="og:image" content="https://mohamed-ellakany.vercel.app/images/og-cover.jpg" />
+    <meta property="og:image:secure_url" content="https://mohamed-ellakany.vercel.app/images/og-cover.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Mohamed Esam Ellakany — My Journey Interactive 3D Portfolio" />
@@ -35,9 +39,10 @@
     <meta name="twitter:title" content="Mohamed Esam Ellakany - My Journey" />
     <meta
       name="twitter:description"
-      content="Interactive 3D portfolio of Mohamed Esam Ellakany — Full-Stack .NET, Angular & AI Software Engineer."
+      content="Interactive 3D portfolio of Mohamed Esam Ellakany — Software Engineer (.NET, Angular & AI)."
     />
-    <meta name="twitter:image" content="./images/og-cover.png" />
+    <meta name="twitter:image" content="https://mohamed-ellakany.vercel.app/images/og-cover.jpg" />
+    <meta name="twitter:image:alt" content="Mohamed Esam Ellakany — My Journey Interactive 3D Portfolio" />
 
     <!-- Structured Data (JSON-LD Person Schema for Google Search) -->
     <script type="application/ld+json">
@@ -45,9 +50,11 @@
         "@context": "https://schema.org",
         "@type": "Person",
         "name": "Mohamed Esam Ellakany",
+        "url": "https://mohamed-ellakany.vercel.app/",
+        "image": "https://mohamed-ellakany.vercel.app/images/avatar.png",
         "alternateName": ["Mohamed Ellakany", "محمد عصام اللقاني", "محمد اللقاني"],
         "jobTitle": "Software Engineer",
-        "description": "Full-Stack Software Engineer specializing in C#, ASP.NET Core, Angular, SQL Server, Redis, and AI/RAG with Microsoft Semantic Kernel. Ranked #1 at ITI.",
+        "description": "Software Engineer specializing in C#, ASP.NET Core, Angular, SQL Server, Redis, and AI/RAG with Microsoft Semantic Kernel. Ranked #1 at ITI.",
         "email": "mailto:mohamedesamellakany33@gmail.com",
         "telephone": "+201096710329",
         "address": {
@@ -85,7 +92,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Poppins:wght@600;700;800;900&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;600;700;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Poppins:wght@600;700;800;900&display=swap"
       rel="stylesheet"
     />
   </head>
@@ -122,6 +129,29 @@
         <span id="loading-status">Initializing 3D World...</span>
         <span id="loading-percent" class="font-semibold text-purple-300">0%</span>
       </div>
+
+      <!-- Shown when loading is slow or fails (WebGL unsupported, network error...) -->
+      <div id="loading-fallback" class="loading-fallback hidden" role="alert" aria-live="assertive">
+        <p id="loading-fallback-title" class="loading-fallback-title">Taking longer than usual…</p>
+        <p id="loading-fallback-text" class="loading-fallback-text">
+          The 3D world is still loading. You can browse the full portfolio instantly meanwhile.
+        </p>
+        <div class="loading-fallback-actions">
+          <button type="button" class="qv-btn qv-btn-primary" data-quick-view-open>
+            <span aria-hidden="true">⚡</span> Open Quick View
+          </button>
+          <button type="button" id="loading-retry-btn" class="qv-btn qv-btn-ghost hidden">
+            <span aria-hidden="true">↻</span> Retry
+          </button>
+        </div>
+      </div>
+
+      <noscript>
+        <p class="loading-fallback-text" style="margin-top: 1.25rem">
+          JavaScript is required for the 3D experience.
+          <a href="./cv/Mohamed-Ellakany-CV.pdf" style="color: #e0a458; text-decoration: underline">Download my CV</a>
+        </p>
+      </noscript>
     </div>
 
     <!-- Top Navigation HUD (Editorial open layout + Technical indices + tactile mode switch) -->
@@ -214,6 +244,17 @@
         </div>
 
         <button
+          id="lang-toggle"
+          type="button"
+          class="hud-icon-btn lang-toggle-btn h-8 px-2.5 flex items-center justify-center cursor-pointer"
+          aria-pressed="false"
+          aria-label="Switch to Arabic"
+          title="التحويل للعربية"
+        >
+          <span class="lang-toggle-label">ع</span>
+        </button>
+
+        <button
           id="winter-toggle"
           type="button"
           class="hud-icon-btn w-8 h-8 flex items-center justify-center cursor-pointer"
@@ -242,6 +283,19 @@
           title="Controls Guide"
         >
           <i data-lucide="gamepad-2" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Mobile / Tablet Menu Trigger (nav links are hidden below md) -->
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          class="hud-icon-btn mobile-menu-btn w-8 h-8 flex md:hidden items-center justify-center cursor-pointer"
+          aria-label="Open menu"
+          aria-controls="mobile-nav"
+          aria-expanded="false"
+          title="Menu"
+        >
+          <span class="mobile-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
         </button>
       </div>
     </header>
@@ -313,6 +367,17 @@
         <p class="hero-depth-tagline text-slate-100/95 leading-snug">
           Walk through the milestones, projects, and skills that built my career.
         </p>
+
+        <div class="hero-quick-links">
+          <span class="hero-quick-hint">In a hurry?</span>
+          <button type="button" class="hero-quick-link" data-quick-view-open>
+            <span aria-hidden="true">⚡</span> Quick View
+          </button>
+          <span class="hero-quick-sep" aria-hidden="true">·</span>
+          <a class="hero-quick-link" href="./cv/Mohamed-Ellakany-CV.pdf" download="Mohamed_Esam_Ellakany_CV.pdf">
+            <span aria-hidden="true">↓</span> Download CV
+          </a>
+        </div>
       </div>
     </section>
 
@@ -346,10 +411,12 @@
       id="journey-progress-hud"
       class="hidden fixed bottom-5 left-4 right-4 sm:left-8 sm:right-8 z-20 pointer-events-none flex flex-col xl:flex-row items-center justify-between gap-3 pb-[env(safe-area-inset-bottom)]"
     >
-      <div
-        id="station-pills"
-        class="no-scrollbar pointer-events-auto hud-glass px-3 py-2 rounded-2xl flex items-center gap-1.5 overflow-x-auto max-w-full"
-      ></div>
+      <div class="station-pills-shell pointer-events-auto hud-glass rounded-full max-w-full min-w-0">
+        <div
+          id="station-pills"
+          class="no-scrollbar flex items-center gap-1.5 max-w-full"
+        ></div>
+      </div>
 
       <div class="hidden xl:flex pointer-events-auto hud-glass px-4 py-2 rounded-2xl items-center gap-3 w-full sm:w-auto">
         <div class="flex flex-col min-w-[155px] flex-1">
@@ -397,6 +464,57 @@
       </div>
     </div>
 
+    <!-- Mobile / Tablet Navigation Bottom Sheet -->
+    <div id="mobile-nav" class="mobile-nav" aria-hidden="true">
+      <div class="mobile-nav-backdrop" data-mobile-nav-close></div>
+      <nav class="mobile-nav-sheet" role="dialog" aria-modal="true" aria-label="Portfolio menu">
+        <div class="mobile-nav-handle" aria-hidden="true"></div>
+        <div class="mobile-nav-head">
+          <div class="mobile-nav-brand">
+            <img src="./images/avatar.png" alt="" class="mobile-nav-avatar" />
+            <div>
+              <p class="mobile-nav-name">Mohamed Ellakany</p>
+              <p class="mobile-nav-role">Software Engineer · .NET &amp; Angular</p>
+            </div>
+          </div>
+          <button type="button" class="mobile-nav-close" data-mobile-nav-close aria-label="Close menu">✕</button>
+        </div>
+
+        <div class="mobile-nav-grid">
+          <button type="button" data-nav-action="journey" class="mobile-nav-item">
+            <i data-lucide="map" class="w-5 h-5"></i><span>Journey</span><em>01</em>
+          </button>
+          <button type="button" data-nav-action="projects" class="mobile-nav-item">
+            <i data-lucide="folder-git-2" class="w-5 h-5"></i><span>Projects</span><em>02</em>
+          </button>
+          <button type="button" data-nav-action="skills" class="mobile-nav-item">
+            <i data-lucide="cpu" class="w-5 h-5"></i><span>Skills</span><em>03</em>
+          </button>
+          <button type="button" data-nav-action="achievements" class="mobile-nav-item">
+            <i data-lucide="trophy" class="w-5 h-5"></i><span>Achievements</span><em>04</em>
+          </button>
+          <button type="button" data-nav-action="certificates" class="mobile-nav-item">
+            <i data-lucide="award" class="w-5 h-5"></i><span>Certificates</span><em>05</em>
+          </button>
+          <button type="button" data-nav-action="contact" class="mobile-nav-item">
+            <i data-lucide="mail" class="w-5 h-5"></i><span>Contact</span><em>06</em>
+          </button>
+        </div>
+
+        <div class="mobile-nav-actions">
+          <button type="button" class="qv-btn qv-btn-primary" data-quick-view-open>
+            <span aria-hidden="true">⚡</span> Quick View
+          </button>
+          <a class="qv-btn qv-btn-ghost" href="./cv/Mohamed-Ellakany-CV.pdf" download="Mohamed_Esam_Ellakany_CV.pdf">
+            <span aria-hidden="true">↓</span> Download CV
+          </a>
+        </div>
+      </nav>
+    </div>
+
+    <!-- Quick View (Recruiter Mode) — fast 2D page, also the fallback when 3D can't load -->
+    <div id="quick-view" class="quick-view" role="dialog" aria-modal="true" aria-label="Quick View portfolio" aria-hidden="true"></div>
+
     <!-- Full Detail Showcase Modal Backdrop -->
     <div
       id="detail-modal-backdrop"
@@ -423,35 +541,5 @@
     </div>
 
     <script type="module" src="/src/main.js"></script>
-
-    <!-- SVG Optical Refraction Filter for Apple Liquid Glass -->
-    <svg
-      aria-hidden="true"
-      width="0"
-      height="0"
-      style="position: fixed; width: 0; height: 0; pointer-events: none; overflow: hidden;"
-    >
-      <defs>
-        <filter id="liquid-glass-refract" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
-          <feTurbulence
-            type="fractalNoise"
-            baseFrequency="0.008 0.012"
-            numOctaves="2"
-            seed="7"
-            result="noise"
-          />
-          <feGaussianBlur in="noise" stdDeviation="2.5" result="softNoise" />
-          <feDisplacementMap
-            in="SourceGraphic"
-            in2="softNoise"
-            scale="18"
-            xChannelSelector="R"
-            yChannelSelector="G"
-            result="displaced"
-          />
-          <feGaussianBlur in="displaced" stdDeviation="0.6" />
-        </filter>
-      </defs>
-    </svg>
   </body>
 </html>

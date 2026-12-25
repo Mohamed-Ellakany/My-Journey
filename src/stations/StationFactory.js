@@ -2,9 +2,10 @@ import * as THREE from 'three';
 import { STATIONS } from '../data/portfolioData.js';
 
 export class StationFactory {
-  constructor(scene, terrainSampler) {
+  constructor(scene, terrainSampler, maxAnisotropy = 8) {
     this.scene = scene;
     this.sampler = terrainSampler;
+    this.maxAnisotropy = maxAnisotropy;
     this.group = new THREE.Group();
     this.scene.add(this.group);
 
@@ -23,6 +24,15 @@ export class StationFactory {
     this.buildFuturisticSkyline();
   }
 
+  polishTexture(tex) {
+    if (!tex) return tex;
+    tex.anisotropy = this.maxAnisotropy;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.generateMipmaps = true;
+    return tex;
+  }
+
   createMasonryTexture(baseHex, mortarHex, rows = 8, cols = 6) {
     const size = 512;
     const canvas = document.createElement('canvas');
@@ -37,20 +47,27 @@ export class StationFactory {
     const colW = size / cols;
     const baseCol = new THREE.Color(baseHex);
 
+    let seed = rows * 31 + cols * 17;
+    const nextRand = () => {
+      seed = (seed * 16807) % 2147483647;
+      return (seed - 1) / 2147483646;
+    };
+
     for (let r = 0; r < rows; r++) {
       const offset = (r % 2) * (colW * 0.5);
       for (let c = -1; c <= cols; c++) {
-        const lum = 0.92 + Math.random() * 0.16;
+        // Gentle architectural tonal variation (no noisy contrast blocks)
+        const lum = 0.965 + nextRand() * 0.065;
         const cObj = baseCol.clone().multiplyScalar(lum);
         ctx.fillStyle = `#${cObj.getHexString()}`;
-        ctx.fillRect(c * colW + offset + 3, r * rowH + 3, colW - 6, rowH - 6);
+        ctx.fillRect(c * colW + offset + 2.5, r * rowH + 2.5, colW - 5, rowH - 5);
       }
     }
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     tex.colorSpace = THREE.SRGBColorSpace;
-    return tex;
+    return this.polishTexture(tex);
   }
 
   createMullionedWindowTexture(glowHex = '#ffcb74', frameHex = '#2a2016') {
@@ -83,7 +100,7 @@ export class StationFactory {
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
-    return tex;
+    return this.polishTexture(tex);
   }
 
   createSignTexture(title, subtitle, accentColor, bgColor = '#0c1326') {
@@ -115,28 +132,28 @@ export class StationFactory {
 
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
-    return tex;
+    return this.polishTexture(tex);
   }
 
   createSkyscraperWindowTexture(accent = '#ffb347') {
     const canvas = document.createElement('canvas');
-    canvas.width = 128;
-    canvas.height = 256;
+    canvas.width = 256;
+    canvas.height = 512;
     const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#090f20';
-    ctx.fillRect(0, 0, 128, 256);
+    ctx.fillStyle = '#0b1224';
+    ctx.fillRect(0, 0, 256, 512);
 
-    for (let y = 12; y < 244; y += 16) {
-      for (let x = 12; x < 116; x += 20) {
-        if ((x * 7 + y * 13) % 5 === 0) continue;
-        ctx.fillStyle = (x + y) % 3 === 0 ? accent : '#ffdca8';
-        ctx.globalAlpha = 0.65 + ((x + y) % 4) * 0.08;
-        ctx.fillRect(x, y, 11, 8);
-      }
+    // Smooth architectural window bands instead of tiny high-contrast dots that shimmer at distance
+    for (let y = 20; y < 492; y += 28) {
+      ctx.fillStyle = y % 56 === 0 ? accent : '#e5be82';
+      ctx.globalAlpha = 0.36;
+      ctx.fillRect(22, y, 92, 10);
+      ctx.fillRect(142, y, 92, 10);
     }
+    ctx.globalAlpha = 1;
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
-    return tex;
+    return this.polishTexture(tex);
   }
 
   makeWindowMat(colorHex = '#ffbd59', intensity = 1.0) {
@@ -174,7 +191,8 @@ export class StationFactory {
       roughness: 0.35
     });
     this.signMaterials.push({ mat, night: nightIntensity, day: 0.42 });
-    return mat;
+    const edgeMat = new THREE.MeshStandardMaterial({ color: bg, roughness: 0.55 });
+    return [edgeMat, edgeMat, edgeMat, edgeMat, mat, mat];
   }
 
   buildAllStations() {
@@ -201,12 +219,10 @@ export class StationFactory {
 
   buildBhiUniversity(root, station) {
     // Modeled closely after the real BHI (Beheira Higher Institute of Engineering & Technology) building
-    const stuccoTex = this.createMasonryTexture('#c9bda2', '#b3a68b', 6, 4);
+    const stuccoTex = this.createMasonryTexture('#c9bda2', '#b7ab91', 6, 4);
     const beigeMat = new THREE.MeshStandardMaterial({
       map: stuccoTex,
-      bumpMap: stuccoTex,
-      bumpScale: 0.03,
-      roughness: 0.86
+      roughness: 0.88
     });
     const slabMat = new THREE.MeshStandardMaterial({ color: '#b5a88e', roughness: 0.82 });
     const brownTrimMat = new THREE.MeshStandardMaterial({ color: '#7d4330', roughness: 0.72 });
@@ -275,11 +291,11 @@ export class StationFactory {
           const winH = isCenter ? 0.62 : 0.72;
 
           const frame = new THREE.Mesh(new THREE.BoxGeometry(winW + 0.1, winH + 0.1, 0.08), winFrameMat);
-          frame.position.set(wx, wy, d / 2 + 0.02);
+          frame.position.set(wx, wy, d / 2 + 0.045);
           wing.add(frame);
 
-          const glass = new THREE.Mesh(new THREE.BoxGeometry(winW, winH, 0.1), winGlassMat);
-          glass.position.set(wx, wy, d / 2 + 0.03);
+          const glass = new THREE.Mesh(new THREE.PlaneGeometry(winW, winH), winGlassMat);
+          glass.position.set(wx, wy, d / 2 + 0.095);
           wing.add(glass);
         }
       }
@@ -371,15 +387,15 @@ export class StationFactory {
     glassFront.position.set(0, 3.85, 3.52);
     root.add(glassFront);
 
-    // Clean architectural white/slate mullions
+    // Clean architectural white/slate mullions (staggered Z so intersections never z-fight)
     for (let mx = -4.0; mx <= 4.0; mx += 2.0) {
-      const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.12, 5.05, 0.22), whiteMat);
-      vBar.position.set(mx, 3.85, 3.58);
+      const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.12, 5.05, 0.24), whiteMat);
+      vBar.position.set(mx, 3.85, 3.6);
       root.add(vBar);
     }
     for (const my of [2.45, 3.85, 5.25]) {
-      const hBar = new THREE.Mesh(new THREE.BoxGeometry(10.2, 0.14, 0.22), deepSlateMat);
-      hBar.position.set(0, my, 3.58);
+      const hBar = new THREE.Mesh(new THREE.BoxGeometry(10.2, 0.14, 0.2), deepSlateMat);
+      hBar.position.set(0, my, 3.57);
       root.add(hBar);
     }
 
@@ -399,7 +415,7 @@ export class StationFactory {
 
     // Real ROUTE logo mounted cleanly on the front royal-blue facade banner
     const logoLoader = new THREE.TextureLoader();
-    const logoTex = logoLoader.load('./images/route-logo.jpg');
+    const logoTex = this.polishTexture(logoLoader.load('./images/route-logo.jpg'));
     logoTex.colorSpace = THREE.SRGBColorSpace;
     const logoMat = new THREE.MeshStandardMaterial({
       map: logoTex,
@@ -528,7 +544,7 @@ export class StationFactory {
 
     // Iconic Orange Digital Center Logo mounted cleanly on the white upper facade
     const logoLoader = new THREE.TextureLoader();
-    const logoTex = logoLoader.load('./images/orange-logo.jpg');
+    const logoTex = this.polishTexture(logoLoader.load('./images/orange-logo.jpg'));
     logoTex.colorSpace = THREE.SRGBColorSpace;
     const logoMat = new THREE.MeshStandardMaterial({
       map: logoTex,
@@ -558,9 +574,7 @@ export class StationFactory {
     const redTowerMat = new THREE.MeshStandardMaterial({ color: '#ba222f', roughness: 0.45, metalness: 0.12 });
     const sandStoneMat = new THREE.MeshStandardMaterial({
       map: sandStoneTex,
-      bumpMap: sandStoneTex,
-      bumpScale: 0.05,
-      roughness: 0.82
+      roughness: 0.85
     });
     const navyColMat = new THREE.MeshStandardMaterial({ color: '#18254a', roughness: 0.42, metalness: 0.35 });
     const whiteSlabMat = new THREE.MeshStandardMaterial({ color: '#f1f5f9', roughness: 0.38, metalness: 0.08 });
@@ -665,14 +679,14 @@ export class StationFactory {
     curtainBox.position.set(-1.15, 4.52, 3.35);
     root.add(curtainBox);
 
-    // Crisp curtain-wall grid mullions
+    // Crisp curtain-wall grid mullions (staggered Z against coplanar z-fighting)
     for (let mx = -3.9; mx <= 1.65; mx += 0.92) {
-      const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.14, 0.08), navyColMat);
-      vBar.position.set(mx, 4.52, 4.35);
+      const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.06, 2.14, 0.09), navyColMat);
+      vBar.position.set(mx, 4.52, 4.36);
       root.add(vBar);
     }
-    const hBar = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.06, 0.08), navyColMat);
-    hBar.position.set(-1.15, 4.52, 4.35);
+    const hBar = new THREE.Mesh(new THREE.BoxGeometry(6.0, 0.06, 0.07), navyColMat);
+    hBar.position.set(-1.15, 4.52, 4.34);
     root.add(hBar);
 
     // Metal railing along open right balcony above limestone base
@@ -724,7 +738,7 @@ export class StationFactory {
 
     // Official ITI Logo mounted cleanly on a crisp white facade plate (no extra details on sign)
     const itiLogoLoader = new THREE.TextureLoader();
-    const itiLogoTex = itiLogoLoader.load('./images/iti-logo.png');
+    const itiLogoTex = this.polishTexture(itiLogoLoader.load('./images/iti-logo.png'));
     itiLogoTex.colorSpace = THREE.SRGBColorSpace;
     const itiLogoMat = new THREE.MeshStandardMaterial({
       map: itiLogoTex,
@@ -750,12 +764,10 @@ export class StationFactory {
 
   buildArmyOutpost(root, station) {
     // Modeled closely after the iconic Citadel of Qaitbay, Alexandria
-    const qaitbayTex = this.createMasonryTexture('#dac7a2', '#c0aa80', 10, 8);
+    const qaitbayTex = this.createMasonryTexture('#dac7a2', '#c5b08a', 10, 8);
     const stoneMat = new THREE.MeshStandardMaterial({
       map: qaitbayTex,
-      bumpMap: qaitbayTex,
-      bumpScale: 0.06,
-      roughness: 0.88
+      roughness: 0.9
     });
     const trimStoneMat = new THREE.MeshStandardMaterial({ color: '#c4af86', roughness: 0.85 });
     const plazaMat = new THREE.MeshStandardMaterial({ color: '#8f8778', roughness: 0.92 });

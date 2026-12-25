@@ -2,14 +2,16 @@ import gsap from 'gsap';
 import { createIcons, icons } from 'lucide';
 
 export class TopHud {
-  constructor({ onToggleDayNight, onToggleWinter, onNavAction, onToggleSound }) {
+  constructor({ onToggleDayNight, onToggleWinter, onToggleLang, onNavAction, onToggleSound }) {
     this.onToggleDayNight = onToggleDayNight;
     this.onToggleWinter = onToggleWinter;
+    this.onToggleLang = onToggleLang;
     this.onNavAction = onNavAction;
     this.onToggleSound = onToggleSound;
 
     this.dayNightBtn = document.getElementById('day-night-toggle');
     this.winterBtn = document.getElementById('winter-toggle');
+    this.langBtn = document.getElementById('lang-toggle');
     this.soundBtn = document.getElementById('sound-toggle');
     this.helpBtn = document.getElementById('controls-help-btn');
     this.brandBtn = document.getElementById('brand-home-btn');
@@ -37,6 +39,11 @@ export class TopHud {
       if (!this.onToggleWinter) return;
       this.isWinter = this.onToggleWinter();
       this.updateWinterUi(this.isWinter);
+    });
+
+    this.langBtn?.addEventListener('click', () => {
+      if (!this.onToggleLang) return;
+      this.onToggleLang();
     });
 
     this.soundBtn?.addEventListener('click', () => {

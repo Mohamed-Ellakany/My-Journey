@@ -1,6 +1,8 @@
 import gsap from 'gsap';
 import { animate } from 'motion';
 import { createIcons, icons } from 'lucide';
+import { getLocalizedStation } from '../i18n/arabicData.js';
+import { isArabic } from '../i18n/i18n.js';
 
 export class StationPopup {
   constructor(onOpenModal) {
@@ -33,13 +35,29 @@ export class StationPopup {
     }
   }
 
+  refreshIfOpen() {
+    if (!this.currentStation) return;
+    const isVisible = this.el && !this.el.classList.contains('hidden');
+    if (isVisible) {
+      this.render(this.currentStation);
+    } else if (this.promptPill && !this.promptPill.classList.contains('hidden') && this.promptText) {
+      const st = getLocalizedStation(this.currentStation);
+      this.promptText.textContent = isArabic()
+        ? `استعراض ${st.title} (E)`
+        : `Inspect ${st.title} (E)`;
+    }
+  }
+
   hide(completely = true) {
     if (completely) {
       this.currentStation = null;
       this.isManuallyClosed = false;
       if (this.promptPill) this.promptPill.classList.add('hidden');
     } else if (this.currentStation && this.promptPill && this.promptText) {
-      this.promptText.textContent = `Inspect ${this.currentStation.title} (E)`;
+      const st = getLocalizedStation(this.currentStation);
+      this.promptText.textContent = isArabic()
+        ? `استعراض ${st.title} (E)`
+        : `Inspect ${st.title} (E)`;
       this.promptPill.classList.remove('hidden');
     }
 
@@ -54,8 +72,10 @@ export class StationPopup {
     });
   }
 
-  render(station) {
-    if (!this.el || !station) return;
+  render(rawStation) {
+    if (!this.el || !rawStation) return;
+    const station = getLocalizedStation(rawStation);
+    const ar = isArabic();
     if (this.promptPill) this.promptPill.classList.add('hidden');
 
     const highlightsHtml = station.highlights
@@ -76,7 +96,7 @@ export class StationPopup {
         ? `
       <div class="pt-3 border-t border-white/10">
         <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">
-          Key Projects
+          ${ar ? 'أبرز المشاريع' : 'Key Projects'}
         </div>
         <div class="grid grid-cols-1 gap-2">
           ${station.projects
@@ -178,7 +198,7 @@ export class StationPopup {
     const isRoute = station.id === 'route';
 
     this.el.innerHTML = `
-      <div class="station-card-surface station-theme-${station.id} relative rounded-xl p-5 shadow-2xl overflow-hidden"
+      <div dir="${ar ? 'rtl' : 'ltr'}" class="station-card-surface station-theme-${station.id} relative rounded-xl p-5 shadow-2xl overflow-hidden"
            style="border-color: ${th.border} !important; --st-sub-dark: ${th.subtitle}; --st-sub-light: ${th.subtitleLight}; --st-primary: ${th.primary};">
         <div class="absolute top-0 left-0 right-0 h-1.5" style="background: ${th.bar};"></div>
 
@@ -218,7 +238,7 @@ export class StationPopup {
             class="station-cta-btn flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-display font-semibold text-xs sm:text-sm cursor-pointer transition hover:brightness-110"
             style="background: ${th.primary}; color: ${th.btnText}; border: 1px solid ${th.border}; box-shadow: 0 6px 18px -4px ${th.primary}88;">
             <span>${station.ctaLabel}</span>
-            <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            <i data-lucide="${ar ? 'arrow-left' : 'arrow-right'}" class="w-4 h-4"></i>
           </button>
         </div>
       </div>

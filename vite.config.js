@@ -5,6 +5,8 @@ export default defineConfig({
   base: './',
   plugins: [tailwindcss()],
   server: {
+    host: true,
+    allowedHosts: true,
     port: 5173,
     open: false
   },

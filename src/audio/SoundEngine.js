@@ -233,4 +233,37 @@ export class SoundEngine {
     osc.start(now);
     osc.stop(now + 0.2);
   }
+
+  playDogBark() {
+    if (!this.ctx || this.muted || this.ctx.state !== 'running') return;
+    const now = this.ctx.currentTime;
+    // Two cute playful barks: "woof-woof!"
+    const barks = [
+      { t: 0, f0: 420, f1: 680, f2: 260, dur: 0.13, vol: 0.11 },
+      { t: 0.17, f0: 470, f1: 760, f2: 310, dur: 0.14, vol: 0.1 }
+    ];
+    barks.forEach((b) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      const filter = this.ctx.createBiquadFilter();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(b.f0, now + b.t);
+      osc.frequency.exponentialRampToValueAtTime(b.f1, now + b.t + 0.035);
+      osc.frequency.exponentialRampToValueAtTime(b.f2, now + b.t + b.dur);
+
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(620, now + b.t);
+      filter.Q.value = 1.4;
+
+      gain.gain.setValueAtTime(0.001, now + b.t);
+      gain.gain.linearRampToValueAtTime(b.vol, now + b.t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + b.t + b.dur);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(this.masterGain);
+      osc.start(now + b.t);
+      osc.stop(now + b.t + b.dur + 0.02);
+    });
+  }
 }

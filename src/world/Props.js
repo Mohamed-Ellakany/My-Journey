@@ -516,9 +516,9 @@ export class Props {
     frame.receiveShadow = true;
     bed.add(frame);
 
-    // Low slatted headboard at +Z (back end)
-    const headboard = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.72, 0.1), woodMat);
-    headboard.position.set(0, 0.56, 1.02);
+    // Sleek low-profile platform headboard at +Z (never blocks character from low third-person camera)
+    const headboard = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.46, 0.1), woodMat);
+    headboard.position.set(0, 0.43, 1.02);
     headboard.castShadow = true;
     bed.add(headboard);
 

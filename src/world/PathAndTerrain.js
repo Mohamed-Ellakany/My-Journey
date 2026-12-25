@@ -121,10 +121,12 @@ export class PathAndTerrain {
     const bumpTex = new THREE.CanvasTexture(bumpCanvas);
     bumpTex.wrapS = bumpTex.wrapT = THREE.RepeatWrapping;
     bumpTex.repeat.set(2.2, 54);
+    bumpTex.anisotropy = 8;
 
     const roughTex = new THREE.CanvasTexture(roughCanvas);
     roughTex.wrapS = roughTex.wrapT = THREE.RepeatWrapping;
     roughTex.repeat.set(2.2, 54);
+    roughTex.anisotropy = 8;
 
     return { diffTex, bumpTex, roughTex };
   }
@@ -218,6 +220,7 @@ export class PathAndTerrain {
     const bumpMap = new THREE.CanvasTexture(bumpCanvas);
     bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
     bumpMap.repeat.set(36, 48);
+    bumpMap.anisotropy = 8;
 
     return { map, bumpMap };
   }
@@ -758,8 +761,8 @@ export class PathAndTerrain {
     const broadTrees = treeSpecs.filter((t) => !t.isPine);
     const pineTrees = treeSpecs.filter((t) => t.isPine);
 
-    // Broadleaf & Autumn Maple Trees — PURE trunks + forked branches + ULTRA-dense natural leaf clusters
-    const leafCardGeo = new THREE.PlaneGeometry(2.35, 2.35);
+    // Broadleaf & Autumn Maple Trees — PURE trunks + forked branches + lush optimized leaf clusters
+    const leafCardGeo = new THREE.PlaneGeometry(2.68, 2.68);
     const leafCardMat = this.applyWindShader(
       new THREE.MeshStandardMaterial({
         map: leafSprigTex,
@@ -774,16 +777,16 @@ export class PathAndTerrain {
     this.leafCardMat = leafCardMat;
     this.pineCardMat = null;
     const BRANCHES_PER_TREE = 5;
-    const CARDS_PER_TREE = 40;
+    const CARDS_PER_TREE = 18;
     const bTrunks = new THREE.InstancedMesh(trunkGeo, barkMat, broadTrees.length);
     const bRoots = new THREE.InstancedMesh(rootFlareGeo, barkMat, broadTrees.length);
     const bBranches = new THREE.InstancedMesh(branchGeo, barkMat, broadTrees.length * BRANCHES_PER_TREE);
     const bLeafCards = new THREE.InstancedMesh(leafCardGeo, leafCardMat, broadTrees.length * CARDS_PER_TREE);
     bTrunks.castShadow = true;
-    bRoots.castShadow = true;
-    bBranches.castShadow = true;
-    bLeafCards.castShadow = true;
-    bLeafCards.receiveShadow = true;
+    bRoots.castShadow = false;
+    bBranches.castShadow = false;
+    bLeafCards.castShadow = false;
+    bLeafCards.receiveShadow = false;
 
     const autumnPalette = [
       new THREE.Color('#8c4228'),
@@ -864,9 +867,9 @@ export class PathAndTerrain {
 
     // Pine / Cypress Trees — PURE trunks + dense layered alpha-cutout pine bough cards
     if (pineTrees.length > 0) {
-      const PINE_CARDS = 32;
+      const PINE_CARDS = 16;
       const pTrunks = new THREE.InstancedMesh(trunkGeo, barkMat, pineTrees.length);
-      const pineCardGeo = new THREE.PlaneGeometry(2.3, 2.3);
+      const pineCardGeo = new THREE.PlaneGeometry(2.58, 2.58);
       const pineCardMat = this.applyWindShader(
         new THREE.MeshStandardMaterial({
           map: pineBoughTex,
@@ -880,7 +883,7 @@ export class PathAndTerrain {
       this.pineCardMat = pineCardMat;
       const pCards = new THREE.InstancedMesh(pineCardGeo, pineCardMat, pineTrees.length * PINE_CARDS);
       pTrunks.castShadow = true;
-      pCards.castShadow = true;
+      pCards.castShadow = false;
 
       const pineColors = [
         new THREE.Color('#1f382e'),
@@ -959,25 +962,38 @@ export class PathAndTerrain {
       [1.05, 5.75, -0.35, 1.8],
       [-0.45, 5.6, -0.65, 1.7]
     ];
+    // Single instanced mesh (1 draw call & 1 shader instead of 36 cloned materials!)
+    const mapleCardMat = this.applyWindShader(leafCardMat.clone(), 0.16, 1.75);
+    const mapleCards = new THREE.InstancedMesh(
+      new THREE.PlaneGeometry(1.28, 1.22),
+      mapleCardMat,
+      anchors.length * 6
+    );
+    mapleCards.castShadow = false;
+    const mDummy = new THREE.Object3D();
+    let mIdx = 0;
     anchors.forEach(([x, y, z, r], i) => {
       for (let c = 0; c < 6; c++) {
         const ang = (c / 6) * Math.PI * 2 + i * 0.85;
-        const cardMat = leafCardMat.clone();
-        this.applyWindShader(cardMat, 0.16, 1.75);
-        cardMat.color = autumnPalette[(i + c) % autumnPalette.length]
-          .clone()
-          .offsetHSL(0, 0.05, -0.05 + c * 0.025);
-        const card = new THREE.Mesh(new THREE.PlaneGeometry(r * 1.28, r * 1.22), cardMat);
-        card.position.set(
+        mDummy.position.set(
           x + Math.cos(ang) * 0.62,
           y + (c - 2.5) * 0.18,
           z + Math.sin(ang) * 0.62
         );
-        card.rotation.set(-0.4 + c * 0.16, ang, -0.28 + c * 0.12);
-        card.castShadow = true;
-        canopyGroup.add(card);
+        mDummy.rotation.set(-0.4 + c * 0.16, ang, -0.28 + c * 0.12);
+        mDummy.scale.setScalar(r);
+        mDummy.updateMatrix();
+        mapleCards.setMatrixAt(mIdx, mDummy.matrix);
+        mapleCards.setColorAt(
+          mIdx,
+          autumnPalette[(i + c) % autumnPalette.length]
+            .clone()
+            .offsetHSL(0, 0.05, -0.05 + c * 0.025)
+        );
+        mIdx++;
       }
     });
+    canopyGroup.add(mapleCards);
     maple.add(canopyGroup);
     this.mapleCanopyGroup = canopyGroup;
 

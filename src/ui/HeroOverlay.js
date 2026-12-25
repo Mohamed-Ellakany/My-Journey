@@ -18,8 +18,73 @@ export class HeroOverlay {
     this.onMouseMoveBound = (e) => this.handleMouseMove(e);
 
     this.bind();
+    this.setupPortraitFit();
     this.playEntrance();
     this.setupParallax();
+  }
+
+  /**
+   * Tablets & phones: size the portrait so the top of the head always
+   * touches the bottom of the "JOURNEY" word (same look as on laptops).
+   */
+  setupPortraitFit() {
+    if (!this.portraitWrap || !this.textWrap) return;
+    this.portraitImg = this.portraitWrap.querySelector('.character-frame img');
+    this.journeyWord = this.textWrap.querySelector('.hero-word-journey');
+
+    let raf = 0;
+    const schedule = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => this.fitPortrait());
+    };
+    window.addEventListener('resize', schedule);
+    window.addEventListener('orientationchange', schedule);
+    window.visualViewport?.addEventListener('resize', schedule);
+    document.fonts?.ready?.then(schedule);
+    if (this.portraitImg && !this.portraitImg.complete) {
+      this.portraitImg.addEventListener('load', schedule, { once: true });
+    }
+    this.fitPortrait();
+  }
+
+  fitPortrait() {
+    const layer = this.portraitWrap;
+    const word = this.journeyWord;
+    if (!layer || !word || !this.el) return;
+
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const useFit = vw < 1024 || vh > vw;
+    if (!useFit) {
+      layer.classList.remove('is-fitted');
+      return;
+    }
+    if (!word.offsetHeight) return; // overlay hidden
+
+    // Transparent space above the head in avatar.png (130px of 1152px)
+    const HEAD_TOP_RATIO = 130 / 1152;
+    // How far the head tucks up into the bottom of "JOURNEY" (matches laptop look)
+    const OVERLAP_EM = 0.16;
+    const isShortLandscape = vh <= 500 && vw > vh;
+    // Slightly smaller portrait on phones & tablets (scaled down on ultra-short landscape)
+    const shrinkPx = isShortLandscape ? 8 : 33;
+    const minHeight = isShortLandscape ? 140 : 220;
+
+    const img = this.portraitImg;
+    const aspect = img && img.naturalWidth ? img.naturalWidth / img.naturalHeight : 864 / 1152;
+
+    const fontSize = parseFloat(getComputedStyle(word).fontSize) || 60;
+    // offsetTop chain ignores the floating / parallax transforms
+    const wordBottom = this.textWrap.offsetTop + word.offsetTop + word.offsetHeight;
+    const stageH = this.el.clientHeight || vh;
+
+    const headTop = wordBottom - fontSize * OVERLAP_EM;
+    const height = Math.max(minHeight, (stageH - headTop) / (1 - HEAD_TOP_RATIO) - shrinkPx);
+    const width = height * aspect;
+
+    layer.style.setProperty('--hero-portrait-h', `${height.toFixed(1)}px`);
+    layer.style.setProperty('--hero-portrait-w', `${width.toFixed(1)}px`);
+    layer.classList.add('is-fitted');
   }
 
   playEntrance() {
@@ -208,6 +273,7 @@ export class HeroOverlay {
 
     const floatEl = this.portraitWrap?.querySelector('.hero-float-portrait');
     if (floatEl) floatEl.style.animation = '';
+    this.fitPortrait();
 
     const tl = gsap.timeline();
     this.showTl = tl;

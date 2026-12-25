@@ -102,11 +102,24 @@ export class CharacterController {
     const positions = new Float32Array(count * 3);
     geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
 
+    const sparkCanvas = document.createElement('canvas');
+    sparkCanvas.width = 64;
+    sparkCanvas.height = 64;
+    const sCtx = sparkCanvas.getContext('2d');
+    const sGrad = sCtx.createRadialGradient(32, 32, 2, 32, 32, 30);
+    sGrad.addColorStop(0, 'rgba(255, 224, 150, 1)');
+    sGrad.addColorStop(0.45, 'rgba(255, 198, 92, 0.55)');
+    sGrad.addColorStop(1, 'rgba(255, 180, 60, 0)');
+    sCtx.fillStyle = sGrad;
+    sCtx.fillRect(0, 0, 64, 64);
+    const sparkTex = new THREE.CanvasTexture(sparkCanvas);
+
     const mat = new THREE.PointsMaterial({
       color: '#ffd166',
-      size: 0.14,
+      map: sparkTex,
+      size: 0.16,
       transparent: true,
-      opacity: 0.65,
+      opacity: 0.6,
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
@@ -124,6 +137,7 @@ export class CharacterController {
       });
     }
     this.particleIdx = 0;
+    this.hasActiveParticles = false;
   }
 
   spawnFootstepParticle() {
@@ -137,6 +151,7 @@ export class CharacterController {
     );
     p.vel.set((Math.random() - 0.5) * 0.7, 0.55 + Math.random() * 0.4, (Math.random() - 0.5) * 0.7);
     p.life = p.maxLife;
+    this.hasActiveParticles = true;
   }
 
   createFallbackCharacter() {
@@ -172,7 +187,8 @@ export class CharacterController {
       model.traverse((obj) => {
         if (obj.isMesh) {
           obj.castShadow = true;
-          obj.receiveShadow = true;
+          // Disable self-shadowing on the 108k-vertex character to eliminate shadow-acne moiré on black hair & hoodie
+          obj.receiveShadow = false;
           // Prevent frustum-culling from clipping head/body during Mixamo Sit/WakeUp animations
           obj.frustumCulled = false;
 
@@ -181,9 +197,18 @@ export class CharacterController {
             if (!mat) return;
             // Keep character crisp right in front of the camera (no milky fog haze on player)
             mat.fog = false;
-            if ('envMapIntensity' in mat) mat.envMapIntensity = 0.68;
 
-            const texKeys = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'emissiveMap'];
+            // Eliminate WebP 4:2:0 normalMap & metallicRoughness block grain ("غلوشه") on black hair & dark clothes:
+            // the 108k-vertex mesh already has smooth sculpted geometry normals, so pure baseColor + clean satin-matte
+            // dielectric shading gives velvety deep black hair/outfit with zero grey specular noise!
+            mat.normalMap = null;
+            mat.roughnessMap = null;
+            mat.metalnessMap = null;
+            if ('metalness' in mat) mat.metalness = 0.0;
+            if ('roughness' in mat) mat.roughness = 0.76;
+            if ('envMapIntensity' in mat) mat.envMapIntensity = 0.22;
+
+            const texKeys = ['map', 'emissiveMap'];
             for (const key of texKeys) {
               const tex = mat[key];
               if (tex) {
@@ -340,14 +365,14 @@ export class CharacterController {
     action.play();
     this.activeAction = action;
 
-    // Lower smoothly from top of mattress & step gently forward clear of the bed footboard
-    const targetGroundY = this.sampler.getHeightAt(this.root.position.x, this.root.position.z - 0.65);
+    // Lower smoothly from top of mattress & step cleanly forward onto the open plaza clear of the bed
+    const targetGroundY = this.sampler.getHeightAt(this.root.position.x, this.root.position.z - 1.05);
     gsap.killTweensOf(this.root.position);
     gsap.to(this.root.position, {
       y: targetGroundY,
-      z: this.root.position.z - 0.65,
-      duration: dur * 0.58,
-      delay: dur * 0.36,
+      z: this.root.position.z - 1.05,
+      duration: dur * 0.62,
+      delay: dur * 0.34,
       ease: 'power2.inOut'
     });
   }
@@ -675,7 +700,7 @@ export class CharacterController {
 
     // Keep character resting cleanly ON TOP of the bed while asleep or getting up (skip ground-snapping!)
     if (this.isAsleep) {
-      if (this.hasSkeletalClips && this.mixer) this.mixer.update(delta);
+      if (this.root.visible && this.hasSkeletalClips && this.mixer) this.mixer.update(delta);
       return;
     }
     if (this.wakeUpTimer > 0) {
@@ -906,20 +931,25 @@ export class CharacterController {
     this.shadowBlob.scale.setScalar(shadowScale);
     this.shadowBlob.position.y = -heightAboveGround + 0.03;
 
-    // Update footstep particles
-    const pAttr = this.particlePoints.geometry.attributes.position;
-    for (let i = 0; i < this.particles.length; i++) {
-      const p = this.particles[i];
-      if (p.life > 0) {
-        p.life -= delta;
-        p.pos.addScaledVector(p.vel, delta);
-        p.vel.y -= 1.8 * delta;
-        pAttr.setXYZ(i, p.pos.x, p.pos.y, p.pos.z);
-      } else {
-        pAttr.setXYZ(i, 0, -50, 0);
+    // Update footstep particles only while at least one spark is alive
+    if (this.hasActiveParticles) {
+      const pAttr = this.particlePoints.geometry.attributes.position;
+      let anyAlive = false;
+      for (let i = 0; i < this.particles.length; i++) {
+        const p = this.particles[i];
+        if (p.life > 0) {
+          anyAlive = true;
+          p.life -= delta;
+          p.pos.addScaledVector(p.vel, delta);
+          p.vel.y -= 1.8 * delta;
+          pAttr.setXYZ(i, p.pos.x, p.pos.y, p.pos.z);
+        } else {
+          pAttr.setXYZ(i, 0, -50, 0);
+        }
       }
+      pAttr.needsUpdate = true;
+      this.hasActiveParticles = anyAlive;
     }
-    pAttr.needsUpdate = true;
   }
 
   getPosition() {

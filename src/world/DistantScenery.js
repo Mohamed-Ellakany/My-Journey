@@ -84,25 +84,25 @@ export class DistantScenery {
 
   createWindowFacadeTexture(accentHex = '#ffd27d') {
     const canvas = document.createElement('canvas');
-    canvas.width = 128;
-    canvas.height = 256;
+    canvas.width = 256;
+    canvas.height = 512;
     const ctx = canvas.getContext('2d');
 
-    ctx.fillStyle = '#182030';
-    ctx.fillRect(0, 0, 128, 256);
+    ctx.fillStyle = '#161e2e';
+    ctx.fillRect(0, 0, 256, 512);
 
-    for (let y = 8; y < 248; y += 14) {
-      for (let x = 8; x < 120; x += 14) {
-        if (Math.random() > 0.34) {
-          ctx.fillStyle = Math.random() > 0.2 ? accentHex : '#e8f4ff';
-          ctx.globalAlpha = 0.45 + Math.random() * 0.5;
-          ctx.fillRect(x, y, 8, 8);
-        }
-      }
+    // Clean soft horizontal architectural window ribbons (zero flickering white pixel speckles!)
+    for (let y = 20; y < 492; y += 30) {
+      ctx.fillStyle = accentHex;
+      ctx.globalAlpha = 0.28 + ((y * 7) % 5) * 0.05;
+      ctx.fillRect(20, y, 94, 9);
+      ctx.fillRect(142, y, 94, 9);
     }
     ctx.globalAlpha = 1;
     const tex = new THREE.CanvasTexture(canvas);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
     tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
   }

@@ -279,7 +279,7 @@ export const STATIONS = [
     collider: { x: 0, z: -158, halfW: 7.5, halfD: 2.5, rotY: 0 },
     highlights: [
       { icon: 'sparkles', text: "Let's build something impactful together." },
-      { icon: 'briefcase', text: 'Open to Full-Stack .NET / Backend / AI Software Engineer roles' }
+      { icon: 'briefcase', text: 'Open to Software Engineer (.NET / Backend / AI) roles' }
     ],
     tags: ['Contact Me', 'Show CV', 'Download CV', 'LinkedIn', 'GitHub'],
     projects: [],
@@ -384,7 +384,7 @@ export const ACHIEVEMENTS_LIST = [
   },
   {
     title: '16 Verified Certificates Across 10 Platforms',
-    detail: 'Earned 16 certificates spanning Agile, Soft Skills, UX Design, System Design, Production APIs, and Full-Stack Engineering (ALX, Coursera, Edraak, GDSC, ITI, ITIDA, Orange, Route, RouteUp, Udacity).',
+    detail: 'Earned 16 certificates spanning Agile, Soft Skills, UX Design, System Design, Production APIs, and Software Engineering (ALX, Coursera, Edraak, GDSC, ITI, ITIDA, Orange, Route, RouteUp, Udacity).',
     badge: '16 Certs'
   },
   {

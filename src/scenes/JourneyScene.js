@@ -11,6 +11,7 @@ import { ProximitySystem } from '../stations/ProximitySystem.js';
 import { CharacterController } from '../character/CharacterController.js';
 import { ThirdPersonCamera } from '../character/ThirdPersonCamera.js';
 import { FocusThoughtBubbles } from '../world/FocusThoughtBubbles.js';
+import { CompanionDog } from '../world/CompanionDog.js';
 
 export class JourneyScene {
   constructor(engine, inputManager, assetLoader, soundEngine) {
@@ -26,6 +27,7 @@ export class JourneyScene {
     this.raycaster = new THREE.Raycaster();
     this.pointerNDC = new THREE.Vector2();
 
+    const maxAniso = Math.min(this.engine.renderer.capabilities.getMaxAnisotropy(), 16);
     this.sampler = new TerrainSampler();
     this.sky = new SkyAndCelestials(this.scene);
     this.winter = new WinterSystem(this.scene);
@@ -33,7 +35,7 @@ export class JourneyScene {
     this.distantScenery = new DistantScenery(this.scene);
     this.world = new PathAndTerrain(this.scene, this.sampler);
     this.props = new Props(this.scene, this.sampler);
-    this.stations = new StationFactory(this.scene, this.sampler);
+    this.stations = new StationFactory(this.scene, this.sampler, maxAniso);
     this.proximity = new ProximitySystem(this.scene, this.sampler);
 
     this.character = new CharacterController(
@@ -49,6 +51,9 @@ export class JourneyScene {
 
     this.thirdPersonCamera = new ThirdPersonCamera(this.camera, this.sampler);
     this.thoughtBubbles = new FocusThoughtBubbles(this.character.root);
+    this.dog = new CompanionDog(this.scene, this.sampler, this.soundEngine);
+    this.hoveredDog = false;
+    this.onDogPet = null;
 
     this.bindInteractions();
   }
@@ -62,19 +67,49 @@ export class JourneyScene {
   }
 
   bindInteractions() {
+    this.pendingHoverX = 0;
+    this.pendingHoverY = 0;
+    this.hoverDirty = false;
+    this.lastHoverCheck = 0;
+
     this.inputManager.on('click', ({ clientX, clientY }) => {
       this.handleWorldClick(clientX, clientY);
     });
 
-    window.addEventListener('pointermove', (e) => {
-      this.handleSignHover(e.clientX, e.clientY);
-    });
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        if (e.pointerType === 'touch') return;
+        this.pendingHoverX = e.clientX;
+        this.pendingHoverY = e.clientY;
+        this.hoverDirty = true;
+      },
+      { passive: true }
+    );
   }
 
   handleSignHover(clientX, clientY) {
     this.pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
     this.pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
     this.raycaster.setFromCamera(this.pointerNDC, this.camera);
+
+    const dogHits = this.dog
+      ? this.raycaster.intersectObjects(this.dog.getInteractiveMeshes(), false)
+      : [];
+    if (dogHits.length > 0) {
+      if (this.hoveredSign) {
+        this.hoveredSign.material.emissiveIntensity = this.hoveredSign.userData.baseEmissive;
+        this.hoveredSign = null;
+      }
+      this.hoveredDog = true;
+      this.dog.setHovered(true);
+      document.body.style.cursor = 'pointer';
+      return;
+    } else if (this.hoveredDog) {
+      this.hoveredDog = false;
+      this.dog?.setHovered(false);
+      document.body.style.cursor = 'default';
+    }
 
     const hits = this.raycaster.intersectObjects(this.props.getInteractiveMeshes(), false);
     if (this.hoveredSign && (!hits.length || hits[0].object !== this.hoveredSign)) {
@@ -95,6 +130,15 @@ export class JourneyScene {
     this.pointerNDC.x = (clientX / window.innerWidth) * 2 - 1;
     this.pointerNDC.y = -(clientY / window.innerHeight) * 2 + 1;
     this.raycaster.setFromCamera(this.pointerNDC, this.camera);
+
+    if (this.dog) {
+      const dogHits = this.raycaster.intersectObjects(this.dog.getInteractiveMeshes(), false);
+      if (dogHits.length > 0) {
+        const count = this.dog.pet();
+        this.onDogPet?.(count);
+        return;
+      }
+    }
 
     const hits = this.raycaster.intersectObjects(this.props.getInteractiveMeshes(), false);
     if (hits.length > 0) {
@@ -182,6 +226,18 @@ export class JourneyScene {
     return isDay;
   }
 
+  tryPetNearbyDog(maxDist = 3.8) {
+    if (!this.dog) return false;
+    const playerPos = this.character.getPosition();
+    const dogPos = this.dog.getPosition();
+    if (Math.hypot(playerPos.x - dogPos.x, playerPos.z - dogPos.z) <= maxDist) {
+      const count = this.dog.pet();
+      this.onDogPet?.(count);
+      return true;
+    }
+    return false;
+  }
+
   toggleWinter() {
     this.soundEngine.unlock();
     const isWinter = this.sky.toggleWinter((dayFactor, winterFactor) => {
@@ -216,8 +272,15 @@ export class JourneyScene {
     this.autumnLeaves.update(elapsed);
     this.world.update(elapsed, this.sky.state.winterFactor);
     this.thoughtBubbles.update(elapsed);
+    this.dog?.update(delta, elapsed, playerPos, this.hasStarted && this.thirdPersonCamera.mode === 'gameplay');
     this.props.update(elapsed);
     this.stations.update(elapsed);
+
+    if (this.hoverDirty && !this.inputManager.isDragging && elapsed - this.lastHoverCheck > 0.065) {
+      this.hoverDirty = false;
+      this.lastHoverCheck = elapsed;
+      this.handleSignHover(this.pendingHoverX, this.pendingHoverY);
+    }
 
     if (this.hasStarted) {
       this.proximity.update(playerPos, elapsed);

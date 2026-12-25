@@ -1,6 +1,14 @@
 import * as THREE from 'three';
 import gsap from 'gsap';
 
+// Matched directly to the user's reference laptop framing:
+// gentle ~6.2° elevated angle behind the centered character so you see the top of the bed,
+// full character down to sneakers, most of the developer desk (including laptop), signpost, road & horizon.
+const DEFAULT_PITCH = 0.115;
+const PIVOT_HEIGHT = 1.62;
+const LOOK_AHEAD_DIST = 1.15;
+const LOOK_HEIGHT_OFFSET = -0.07; // lookAt.y = groundY + 1.55
+
 export class ThirdPersonCamera {
   constructor(camera, terrainSampler) {
     this.camera = camera;
@@ -9,16 +17,78 @@ export class ThirdPersonCamera {
     this.mode = 'hero'; // 'hero' | 'gameplay' | 'transition' | 'focus'
     this.focusState = null;
     this.manualLookCooldown = 0;
-    this.yaw = 0; // 0 looks down -Z
-    this.pitch = 0.24;
-    this.distance = 6.2;
+    this.yaw = 0; // Always centered (character in exact horizontal center of screen)
+    this.pitch = DEFAULT_PITCH;
+    this.distance = this.getDefaultDistance();
 
-    this.currentLookAt = new THREE.Vector3(0, 1.45, -14);
-    this.currentPos = new THREE.Vector3(-0.7, 2.15, 6.2);
+    const hero = this.getHeroFrame();
+    this.currentLookAt = hero.look.clone();
+    this.currentPos = hero.pos.clone();
 
-    // Initialize in Hero composition matching Image 2
     this.camera.position.copy(this.currentPos);
     this.camera.lookAt(this.currentLookAt);
+
+    this.lastAspectFactor = this.getAspectFactor();
+    window.addEventListener('resize', () => this.handleResize());
+  }
+
+  /**
+   * 0 on wide laptops/desktops (aspect >= 1.45), ~0.71 on portrait tablets (0.75),
+   * and 1.0 on portrait phones (aspect <= 0.46).
+   */
+  getAspectFactor() {
+    const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+    return THREE.MathUtils.clamp((1.45 - aspect) / (1.45 - 0.46), 0, 1);
+  }
+
+  /**
+   * Scales pullback distance smoothly (6.5m laptop -> ~8.45m tablet -> 9.25m phone)
+   * paired with Engine.updateCameraFov (48° -> 84°) so all screens keep the same
+   * camera angle, centered character, and wide view showing most of the developer desk.
+   */
+  getDefaultDistance() {
+    return THREE.MathUtils.lerp(6.5, 9.25, this.getAspectFactor());
+  }
+
+  getHeroFrame() {
+    const t = this.getAspectFactor();
+    return {
+      pos: new THREE.Vector3(
+        THREE.MathUtils.lerp(-0.75, -0.45, t),
+        THREE.MathUtils.lerp(2.1, 2.35, t),
+        THREE.MathUtils.lerp(6.15, 9.2, t)
+      ),
+      look: new THREE.Vector3(
+        THREE.MathUtils.lerp(0.4, 0.0, t),
+        THREE.MathUtils.lerp(1.55, 1.6, t),
+        -22
+      )
+    };
+  }
+
+  computeGameplayFrame(px, groundY, pz) {
+    const fwdX = -Math.sin(this.yaw);
+    const fwdZ = -Math.cos(this.yaw);
+
+    const pivot = new THREE.Vector3(px, groundY + PIVOT_HEIGHT, pz);
+    const pos = this.computeOrbitPosition(pivot);
+    const look = new THREE.Vector3(
+      pivot.x + fwdX * LOOK_AHEAD_DIST,
+      pivot.y + LOOK_HEIGHT_OFFSET,
+      pivot.z + fwdZ * LOOK_AHEAD_DIST
+    );
+    return { pos, look };
+  }
+
+  handleResize() {
+    const nextT = this.getAspectFactor();
+    if (Math.abs(nextT - this.lastAspectFactor) > 0.03) {
+      const prevDefault = THREE.MathUtils.lerp(6.5, 9.25, this.lastAspectFactor);
+      const nextDefault = THREE.MathUtils.lerp(6.5, 9.25, nextT);
+      const zoomOffset = this.distance - prevDefault;
+      this.distance = THREE.MathUtils.clamp(nextDefault + zoomOffset, 3.4, 14.0);
+      this.lastAspectFactor = nextT;
+    }
   }
 
   enterGameplay(playerPos, onComplete, introOptions = {}) {
@@ -33,22 +103,27 @@ export class ThirdPersonCamera {
     gsap.killTweensOf([this.currentPos, this.currentLookAt]);
     this.mode = 'transition';
 
-    // Sync starting camera position from the active hero camera frame
+    this.yaw = 0;
+    this.pitch = DEFAULT_PITCH;
+    this.distance = this.getDefaultDistance();
+    this.lastAspectFactor = this.getAspectFactor();
+
     this.currentPos.copy(this.camera.position);
 
-    const groundY = this.sampler.getHeightAt(playerPos.x, playerPos.z);
-    const targetLook = new THREE.Vector3(playerPos.x, groundY + 1.35, playerPos.z);
-    const desired = this.computeOrbitPosition(targetLook);
     const { charYaw = Math.PI, onWakeStart, wakeDuration = 0, onWaveStart, waveDuration = 0 } = introOptions;
+    const endZ = onWakeStart && wakeDuration > 0.2 ? playerPos.z - 1.05 : playerPos.z;
+    const endGroundY = this.sampler.getHeightAt(playerPos.x, endZ);
+    const { pos: desired, look: targetLook } = this.computeGameplayFrame(playerPos.x, endGroundY, endZ);
+
+    const groundY = this.sampler.getHeightAt(playerPos.x, playerPos.z);
 
     if ((onWakeStart && wakeDuration > 0.2) || (onWaveStart && waveDuration > 0.2)) {
-      // Character local forward is +Z rotated by charYaw
       const frontX = Math.sin(charYaw);
       const frontZ = Math.cos(charYaw);
       const rightX = Math.cos(charYaw);
       const rightZ = -Math.sin(charYaw);
 
-      const closeLook = new THREE.Vector3(playerPos.x, groundY + 0.92, playerPos.z + (onWakeStart ? 0.35 : 0));
+      const closeLook = new THREE.Vector3(playerPos.x, groundY + 0.96, playerPos.z + (onWakeStart ? 0.35 : 0));
       const closePos = new THREE.Vector3(
         playerPos.x + frontX * (onWakeStart ? 3.25 : 2.65) + rightX * (onWakeStart ? 1.15 : 0.28),
         groundY + (onWakeStart ? 1.28 : 1.38),
@@ -87,7 +162,7 @@ export class ThirdPersonCamera {
       if (onWakeStart && wakeDuration > 0.2) {
         tl.call(() => onWakeStart(), null, 0.72);
         tl.to(this.currentPos, { x: wavePos.x, y: wavePos.y, z: wavePos.z, duration: Math.min(wakeDuration, 3.6), ease: 'sine.inOut' }, cursor);
-        tl.to(this.currentLookAt, { x: playerPos.x, y: groundY + 1.24, z: playerPos.z, duration: Math.min(wakeDuration, 3.6), ease: 'sine.inOut' }, cursor);
+        tl.to(this.currentLookAt, { x: playerPos.x, y: groundY + 1.28, z: endZ, duration: Math.min(wakeDuration, 3.6), ease: 'sine.inOut' }, cursor);
         cursor += Math.min(wakeDuration, 3.6);
       }
 
@@ -95,17 +170,21 @@ export class ThirdPersonCamera {
       if (onWaveStart && waveDuration > 0.2) {
         const holdTime = THREE.MathUtils.clamp(waveDuration * 0.8, 1.4, 2.2);
         tl.call(() => onWaveStart(), null, Math.max(0.7, cursor - 0.12));
-        tl.to(this.currentPos, {
-          x: wavePos.x - rightX * 0.28,
-          y: wavePos.y + 0.04,
-          z: wavePos.z - rightZ * 0.28,
-          duration: holdTime,
-          ease: 'sine.inOut'
-        }, cursor);
+        tl.to(
+          this.currentPos,
+          {
+            x: wavePos.x - rightX * 0.28,
+            y: wavePos.y + 0.04,
+            z: wavePos.z - rightZ * 0.28,
+            duration: holdTime,
+            ease: 'sine.inOut'
+          },
+          cursor
+        );
         cursor += holdTime;
       }
 
-      // 4. Sweep back out behind the character into third-person gameplay
+      // 4. Sweep behind the centered character into balanced reference framing
       tl.to(this.currentPos, { x: desired.x, y: desired.y, z: desired.z, duration: 1.3, ease: 'power3.inOut' }, cursor);
       tl.to(this.currentLookAt, { x: targetLook.x, y: targetLook.y, z: targetLook.z, duration: 1.3, ease: 'power3.inOut' }, cursor);
       return;
@@ -144,11 +223,10 @@ export class ThirdPersonCamera {
     gsap.killTweensOf([this.currentPos, this.currentLookAt]);
     this.mode = 'transition';
     this.yaw = 0;
-    this.pitch = 0.24;
-    this.distance = 6.2;
+    this.pitch = DEFAULT_PITCH;
+    this.distance = this.getDefaultDistance();
     this.currentPos.copy(this.camera.position);
-    const heroPos = new THREE.Vector3(-0.75, 2.1, 6.15);
-    const heroLook = new THREE.Vector3(0.4, 1.55, -22);
+    const { pos: heroPos, look: heroLook } = this.getHeroFrame();
 
     gsap.to(this.currentPos, {
       x: heroPos.x,
@@ -182,23 +260,22 @@ export class ThirdPersonCamera {
     const camZ = target.z + Math.cos(this.yaw) * horizDist;
     let camY = target.y + vertDist;
 
-    // Prevent camera from dipping below terrain
     const groundAtCam = this.sampler.getHeightAt(camX, camZ);
-    camY = Math.max(camY, groundAtCam + 0.65);
+    camY = Math.max(camY, groundAtCam + 0.82);
 
     return new THREE.Vector3(camX, camY, camZ);
   }
 
   update(delta, playerPos, playerVelocity, inputManager) {
     if (this.mode === 'hero') {
-      // Gentle subtle breathing camera float in Hero screen
       const t = performance.now() * 0.00045;
+      const { pos: heroPos, look: heroLook } = this.getHeroFrame();
       this.camera.position.set(
-        -0.75 + Math.sin(t) * 0.14,
-        2.1 + Math.cos(t * 1.2) * 0.06,
-        6.15
+        heroPos.x + Math.sin(t) * 0.14,
+        heroPos.y + Math.cos(t * 1.2) * 0.05,
+        heroPos.z
       );
-      this.camera.lookAt(0.4, 1.55, -22);
+      this.camera.lookAt(heroLook.x, heroLook.y, heroLook.z);
       return;
     }
 
@@ -209,7 +286,6 @@ export class ThirdPersonCamera {
     const deltas = inputManager.consumeCameraDeltas();
 
     if (this.mode === 'focus' && this.focusState) {
-      // Gentle over-the-shoulder breathing drift looking past the character's back toward the laptop
       const t = performance.now() * 0.00075;
       const { basePos, baseLook } = this.focusState;
       const desiredFocusPos = new THREE.Vector3(
@@ -234,8 +310,8 @@ export class ThirdPersonCamera {
     }
 
     this.yaw -= deltas.lookX * 0.0055;
-    this.pitch = THREE.MathUtils.clamp(this.pitch + deltas.lookY * 0.0045, 0.06, 0.92);
-    this.distance = THREE.MathUtils.clamp(this.distance + deltas.zoom, 3.6, 11.5);
+    this.pitch = THREE.MathUtils.clamp(this.pitch + deltas.lookY * 0.0045, -0.15, 0.78);
+    this.distance = THREE.MathUtils.clamp(this.distance + deltas.zoom, 3.4, 14.0);
 
     // Subtle Smooth Auto-Follow: gently swings camera behind movement direction when not dragging
     if (playerVelocity && this.manualLookCooldown <= 0) {
@@ -245,14 +321,16 @@ export class ThirdPersonCamera {
         let diff = targetYaw - this.yaw;
         while (diff > Math.PI) diff -= Math.PI * 2;
         while (diff < -Math.PI) diff += Math.PI * 2;
-        // Very gentle steering so walking left/right feels silky and natural without fighting you
         const followStrength = THREE.MathUtils.clamp(hSpeed / 6.0, 0.25, 1.0) * 1.45;
         this.yaw += diff * (1 - Math.exp(-followStrength * delta));
       }
     }
 
-    const targetLook = new THREE.Vector3(playerPos.x, playerPos.y + 1.38, playerPos.z);
-    const desiredPos = this.computeOrbitPosition(targetLook);
+    const { pos: desiredPos, look: targetLook } = this.computeGameplayFrame(
+      playerPos.x,
+      playerPos.y,
+      playerPos.z
+    );
 
     const posLerp = 1 - Math.exp(-9.5 * delta);
     const lookLerp = 1 - Math.exp(-12.0 * delta);
@@ -268,11 +346,9 @@ export class ThirdPersonCamera {
     if (!seatInfo) return;
     const chairPos = seatInfo.seatPos;
     const yaw = seatInfo.seatYaw;
-    // Character sits facing +forward (sin(yaw), 0, cos(yaw)); camera goes BEHIND his back!
     const forward = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw));
     const right = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
 
-    // Frame character cleanly on the left with full head clearance & zoomed laptop popup on the right
     const basePos = chairPos
       .clone()
       .addScaledVector(forward, -3.2)

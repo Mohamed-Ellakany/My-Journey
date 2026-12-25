@@ -493,17 +493,22 @@ export class SkyAndCelestials {
 
     this.celestialLight = new THREE.DirectionalLight('#b8d0ff', 1.35);
     this.celestialLight.castShadow = true;
-    this.celestialLight.shadow.mapSize.set(2048, 2048);
+    // Balanced 1024px shadow map (4x faster GPU shadow pass while staying crisp inside tight frustum)
+    this.celestialLight.shadow.mapSize.set(1024, 1024);
     this.celestialLight.shadow.camera.near = 10;
-    this.celestialLight.shadow.camera.far = 260;
-    this.celestialLight.shadow.camera.left = -85;
-    this.celestialLight.shadow.camera.right = 85;
-    this.celestialLight.shadow.camera.top = 85;
-    this.celestialLight.shadow.camera.bottom = -85;
-    this.celestialLight.shadow.bias = -0.0005;
+    this.celestialLight.shadow.camera.far = 230;
+    this.celestialLight.shadow.camera.left = -38;
+    this.celestialLight.shadow.camera.right = 38;
+    this.celestialLight.shadow.camera.top = 38;
+    this.celestialLight.shadow.camera.bottom = -38;
+    this.celestialLight.shadow.bias = -0.0004;
+    this.celestialLight.shadow.normalBias = 0.04;
     this.scene.add(this.celestialLight);
     this.scene.add(this.celestialLight.target);
-    this.celestialLight.target.position.set(0, 0, -65);
+    this.shadowBaseTargetZ = -65;
+    this.shadowFocusZ = -10;
+    this.celestialBasePos = new THREE.Vector3(0, 40, -20);
+    this.celestialLight.target.position.set(0, 0, this.shadowFocusZ);
 
     // Gentle warm fill near spawn / pathway
     this.ambientFill = new THREE.AmbientLight('#1f2f54', 0.45);
@@ -516,28 +521,36 @@ export class SkyAndCelestials {
   }
 
   createFireflies() {
-    const count = 90;
+    // Subtle soft-glowing fireflies kept out over the outer forest lawn (never in front of building facades!)
+    const count = 36;
     const pos = new Float32Array(count * 3);
     this.fireflyBase = [];
     for (let i = 0; i < count; i++) {
-      const side = Math.random() > 0.5 ? 1 : -1;
-      const x = side * (4.2 + Math.random() * 14);
-      const z = -Math.random() * 155;
-      const y = 1.2 + Math.random() * 4.5;
+      const side = i % 2 === 0 ? 1 : -1;
+      const x = side * (19.5 + Math.random() * 12);
+      const z = -Math.random() * 150;
+      const y = 0.9 + Math.random() * 2.4;
       pos[i * 3] = x;
       pos[i * 3 + 1] = y;
       pos[i * 3 + 2] = z;
-      this.fireflyBase.push({ x, y, z, phase: Math.random() * Math.PI * 2, speed: 0.7 + Math.random() });
+      this.fireflyBase.push({ x, y, z, phase: Math.random() * Math.PI * 2, speed: 0.6 + Math.random() * 0.7 });
     }
 
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
 
+    const fireflyTex = this.createRadialGlowTexture(
+      'rgba(255, 224, 138, 1)',
+      'rgba(255, 196, 88, 0.38)',
+      'rgba(255, 180, 60, 0)'
+    );
+
     this.fireflyMat = new THREE.PointsMaterial({
       color: '#ffd166',
-      size: 0.28,
+      map: fireflyTex,
+      size: 0.42,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.55,
       blending: THREE.AdditiveBlending,
       depthWrite: false
     });
@@ -705,12 +718,12 @@ export class SkyAndCelestials {
 
     // Active directional shadow caster switches smoothly between Moon and warm yellow-orange Sun
     if (dayFactor < 0.42) {
-      this.celestialLight.position.copy(moonPos).add(new THREE.Vector3(0, 12, 45));
+      this.celestialBasePos.copy(moonPos).add(new THREE.Vector3(0, 12, 45));
       this.celestialLight.color.set('#cad8ee').lerp(new THREE.Color('#dbeeff'), winterFactor * 0.5);
       this.celestialLight.intensity = THREE.MathUtils.lerp(1.25, 0.4, dayFactor / 0.42);
       if (this.sunRimLight) this.sunRimLight.intensity = 0;
     } else {
-      this.celestialLight.position.copy(sunPos).add(new THREE.Vector3(0, 14, 52));
+      this.celestialBasePos.copy(sunPos).add(new THREE.Vector3(0, 14, 52));
       const goldenHourSun = new THREE.Color('#ff9d3b');
       const warmDaySun = new THREE.Color('#ffca72').lerp(new THREE.Color('#e8f1fa'), winterFactor * 0.65);
       const tSun = (dayFactor - 0.42) / 0.58;
@@ -723,12 +736,35 @@ export class SkyAndCelestials {
       }
     }
 
+    this.syncShadowFrustum(this.shadowFocusZ);
+
     this.ambientFill.color.set('#1f2f54').lerp(new THREE.Color('#5a4636'), dayFactor * (1 - winterFactor * 0.8));
     this.ambientFill.intensity = THREE.MathUtils.lerp(0.32, 0.44, dayFactor);
   }
 
+  syncShadowFrustum(focusZ) {
+    if (!this.celestialLight || !this.celestialBasePos) return;
+    const zShift = focusZ - this.shadowBaseTargetZ;
+    this.celestialLight.target.position.set(0, 0, focusZ);
+    this.celestialLight.target.updateMatrixWorld();
+    this.celestialLight.position.set(
+      this.celestialBasePos.x,
+      this.celestialBasePos.y,
+      this.celestialBasePos.z + zShift
+    );
+  }
+
   update(elapsed, delta, playerZ) {
-    this.starUniforms.uTime.value = elapsed;
+    if (this.starUniforms.uOpacity.value > 0.01) {
+      this.starUniforms.uTime.value = elapsed;
+    }
+
+    // Snap directional shadow center in 2m steps along playerZ so static shadows never shimmer
+    const snappedZ = Math.round((playerZ - 10) * 0.5) * 2;
+    if (snappedZ !== this.shadowFocusZ) {
+      this.shadowFocusZ = snappedZ;
+      this.syncShadowFrustum(snappedZ);
+    }
 
     // Gentle cloud drift
     for (const c of this.cloudGroup.children) {
