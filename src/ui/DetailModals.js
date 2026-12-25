@@ -191,24 +191,31 @@ export class DetailModals {
       });
     });
 
-    this.panel.querySelector('#send-whatsapp-btn')?.addEventListener('click', () => {
-      const profile = getLocalizedProfile();
-      const form = this.panel.querySelector('#contact-quick-form');
-      const name = form?.querySelector('[name="senderName"]')?.value.trim() || '';
-      const msg = form?.querySelector('[name="senderMessage"]')?.value.trim() || '';
-      const text = encodeURIComponent(
-        isArabic()
-          ? `أهلاً محمد، أنا ${name || 'زائر'} من معرض أعمالك.\n\n${msg || 'حبيت أتواصل معك!'}`
-          : `Hi Mohamed, I'm ${name || 'a visitor'} from your portfolio.\n\n${msg || "I'd love to connect with you!"}`
-      );
-      const waUrl = `https://wa.me/${profile.whatsapp}?text=${text}`;
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
-      const status = this.panel.querySelector('#contact-form-status');
-      if (status) {
-        status.textContent = isArabic() ? 'جاري فتح WhatsApp برسالتك!' : 'Opening WhatsApp with your message!';
-        status.classList.remove('hidden');
-      }
-    });
+    const waAnchor = this.panel.querySelector('#send-whatsapp-btn');
+    if (waAnchor) {
+      const updateWaHref = () => {
+        const profile = getLocalizedProfile();
+        const form = this.panel.querySelector('#contact-quick-form');
+        const name = form?.querySelector('[name="senderName"]')?.value.trim() || '';
+        const msg = form?.querySelector('[name="senderMessage"]')?.value.trim() || '';
+        const text = encodeURIComponent(
+          isArabic()
+            ? `أهلاً محمد، أنا ${name || 'زائر'} من معرض أعمالك.\n\n${msg || 'حبيت أتواصل معك!'}`
+            : `Hi Mohamed, I'm ${name || 'a visitor'} from your portfolio.\n\n${msg || "I'd love to connect with you!"}`
+        );
+        waAnchor.setAttribute('href', `https://wa.me/${profile.whatsapp}?text=${text}`);
+      };
+      updateWaHref();
+      this.panel.querySelector('#contact-quick-form')?.addEventListener('input', updateWaHref);
+      waAnchor.addEventListener('click', () => {
+        updateWaHref();
+        const status = this.panel.querySelector('#contact-form-status');
+        if (status) {
+          status.textContent = isArabic() ? 'جاري فتح WhatsApp برسالتك!' : 'Opening WhatsApp with your message!';
+          status.classList.remove('hidden');
+        }
+      });
+    }
 
     this.panel.querySelector('#contact-quick-form')?.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -524,10 +531,13 @@ export class DetailModals {
               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950/70 border border-white/15 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-purple-400 resize-none"></textarea>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
-            <button type="button" id="send-whatsapp-btn"
+            <a id="send-whatsapp-btn"
+              href="https://wa.me/${profile.whatsapp}"
+              target="_blank"
+              rel="noopener noreferrer"
               class="px-4 py-2.5 rounded-xl font-display font-semibold text-sm text-white bg-emerald-600 hover:bg-emerald-500 transition cursor-pointer flex items-center justify-center gap-2">
               <i data-lucide="message-circle" class="w-4 h-4"></i> ${ar ? 'إرسال عبر WhatsApp' : 'Send via WhatsApp'}
-            </button>
+            </a>
             <button type="submit"
               class="px-4 py-2.5 rounded-xl font-display font-semibold text-sm text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:brightness-110 transition cursor-pointer flex items-center justify-center gap-2">
               <i data-lucide="mail" class="w-4 h-4"></i> ${ar ? 'إرسال عبر Email' : 'Send via Email'}
