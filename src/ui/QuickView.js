@@ -184,6 +184,7 @@ export class QuickView {
         ? 'أهلاً محمد، شفت معرض أعمالك وحبيت أتواصل معك.'
         : "Hi Mohamed, I saw your portfolio and I'd like to connect."
     );
+    const waUrl = `https://wa.me/${profile.whatsapp}?text=${waText}`;
     this.el.setAttribute('dir', ar ? 'rtl' : 'ltr');
 
     this.el.innerHTML = `
@@ -236,7 +237,7 @@ export class QuickView {
               <a class="qv-btn qv-btn-ghost" href="mailto:${profile.email}">
                 <i data-lucide="mail" class="w-4 h-4"></i>${ar ? 'إيميل' : 'Email'}
               </a>
-              <a class="qv-icon-btn" href="https://wa.me/${profile.whatsapp}?text=${waText}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+              <a class="qv-icon-btn" href="${waUrl}" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
                 <i data-lucide="message-circle" class="w-[18px] h-[18px]"></i>
               </a>
               <a class="qv-icon-btn" href="${profile.linkedin}" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
@@ -355,7 +356,7 @@ export class QuickView {
               <i data-lucide="phone" class="w-5 h-5"></i>
               <span><small>${ar ? 'الهاتف' : 'Phone'}</small><b dir="ltr">${esc(profile.phone)}</b></span>
             </a>
-            <a class="qv-contact-card" href="https://wa.me/${profile.whatsapp}?text=${waText}" target="_blank" rel="noopener noreferrer">
+            <a class="qv-contact-card" href="${waUrl}" target="_blank" rel="noopener noreferrer">
               <i data-lucide="message-circle" class="w-5 h-5"></i>
               <span><small>WhatsApp</small><b>${ar ? 'ابعت رسالة' : 'Send a message'}</b></span>
             </a>

@@ -201,7 +201,8 @@ export class DetailModals {
           ? `أهلاً محمد، أنا ${name || 'زائر'} من معرض أعمالك.\n\n${msg || 'حبيت أتواصل معك!'}`
           : `Hi Mohamed, I'm ${name || 'a visitor'} from your portfolio.\n\n${msg || "I'd love to connect with you!"}`
       );
-      window.open(`https://wa.me/${profile.whatsapp}?text=${text}`, '_blank', 'noopener,noreferrer');
+      const waUrl = `https://wa.me/${profile.whatsapp}?text=${text}`;
+      window.open(waUrl, '_blank', 'noopener,noreferrer');
       const status = this.panel.querySelector('#contact-form-status');
       if (status) {
         status.textContent = isArabic() ? 'جاري فتح WhatsApp برسالتك!' : 'Opening WhatsApp with your message!';

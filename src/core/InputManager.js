@@ -6,6 +6,11 @@ export class InputManager {
     // Normalized joystick vector (-1..1)
     this.joystick = { x: 0, y: 0, active: false };
     this.virtualSprint = false;
+    this.virtualJump = false;
+
+    // Pinch-to-zoom tracking for touch devices
+    this.activeTouches = new Map();
+    this.lastPinchDist = null;
 
     // Camera orbit deltas consumed each frame
     this.lookDeltaX = 0;
@@ -39,6 +44,9 @@ export class InputManager {
   }
 
   bindEvents() {
+    // Prevent mobile browsers from hijacking finger drags/swipes as scroll or back-navigation
+    this.domElement.style.touchAction = 'none';
+
     window.addEventListener('keydown', (e) => {
       if (['INPUT', 'TEXTAREA'].includes(document.activeElement?.tagName)) return;
       const code = e.code;
@@ -63,8 +71,10 @@ export class InputManager {
     });
 
     this.domElement.addEventListener('pointerdown', (e) => {
-      if (e.button !== 0 && e.button !== 2) return;
+      if (e.pointerType !== 'touch' && e.button !== 0 && e.button !== 2) return;
+      if (this.activeTouches.size >= 2) return;
       this.isDragging = true;
+      this.activePointerId = e.pointerId;
       this.lastPointerX = e.clientX;
       this.lastPointerY = e.clientY;
       this.pointerDownPos = { x: e.clientX, y: e.clientY };
@@ -72,25 +82,36 @@ export class InputManager {
     });
 
     window.addEventListener('pointermove', (e) => {
-      if (!this.isDragging) return;
+      if (!this.isDragging || e.pointerId !== this.activePointerId) return;
+      if (this.activeTouches.size >= 2) return;
       const dx = e.clientX - this.lastPointerX;
       const dy = e.clientY - this.lastPointerY;
       this.lastPointerX = e.clientX;
       this.lastPointerY = e.clientY;
       this.pointerMovedDist += Math.hypot(dx, dy);
 
-      this.lookDeltaX += dx;
-      this.lookDeltaY += dy;
+      // Boost sensitivity slightly on touch screens so thumb swipes rotate camera smoothly
+      const sens = e.pointerType === 'touch' ? 1.85 : 1.0;
+      this.lookDeltaX += dx * sens;
+      this.lookDeltaY += dy * sens;
     });
 
     window.addEventListener('pointerup', (e) => {
-      if (!this.isDragging) return;
+      if (!this.isDragging || e.pointerId !== this.activePointerId) return;
       this.isDragging = false;
+      this.activePointerId = null;
       if (this.pointerMovedDist < 6) {
         this.emit('click', {
           clientX: e.clientX,
           clientY: e.clientY
         });
+      }
+    });
+
+    window.addEventListener('pointercancel', (e) => {
+      if (e.pointerId === this.activePointerId) {
+        this.isDragging = false;
+        this.activePointerId = null;
       }
     });
 
@@ -103,6 +124,56 @@ export class InputManager {
       { passive: false }
     );
 
+    // Two-finger pinch-to-zoom on phones & tablets
+    this.domElement.addEventListener(
+      'touchstart',
+      (e) => {
+        for (const t of e.changedTouches) {
+          this.activeTouches.set(t.identifier, { x: t.clientX, y: t.clientY });
+        }
+        if (this.activeTouches.size === 2) {
+          const pts = [...this.activeTouches.values()];
+          this.lastPinchDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          this.isDragging = false;
+        }
+      },
+      { passive: true }
+    );
+
+    this.domElement.addEventListener(
+      'touchmove',
+      (e) => {
+        for (const t of e.changedTouches) {
+          if (this.activeTouches.has(t.identifier)) {
+            this.activeTouches.set(t.identifier, { x: t.clientX, y: t.clientY });
+          }
+        }
+        if (this.activeTouches.size === 2) {
+          e.preventDefault();
+          const pts = [...this.activeTouches.values()];
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          if (this.lastPinchDist !== null) {
+            const delta = this.lastPinchDist - dist;
+            this.zoomDelta += delta * 0.028;
+          }
+          this.lastPinchDist = dist;
+          this.isDragging = false;
+        }
+      },
+      { passive: false }
+    );
+
+    const endTouch = (e) => {
+      for (const t of e.changedTouches) {
+        this.activeTouches.delete(t.identifier);
+      }
+      if (this.activeTouches.size < 2) {
+        this.lastPinchDist = null;
+      }
+    };
+    this.domElement.addEventListener('touchend', endTouch, { passive: true });
+    this.domElement.addEventListener('touchcancel', endTouch, { passive: true });
+
     this.domElement.addEventListener('contextmenu', (e) => e.preventDefault());
   }
 
@@ -114,6 +185,10 @@ export class InputManager {
 
   setVirtualSprint(active) {
     this.virtualSprint = active;
+  }
+
+  setVirtualJump(active) {
+    this.virtualJump = active;
   }
 
   getMoveAxes() {
@@ -148,7 +223,7 @@ export class InputManager {
   }
 
   isJumping() {
-    return this.keys.has('Space');
+    return this.keys.has('Space') || this.virtualJump;
   }
 
   consumeCameraDeltas() {

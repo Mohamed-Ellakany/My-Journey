@@ -41,7 +41,9 @@ export class VirtualJoystick {
     if (this.knob) this.knob.style.transform = 'translate(0px, 0px)';
     this.inputManager.setJoystick(0, 0, false);
     this.inputManager.setVirtualSprint(false);
+    this.inputManager.setVirtualJump(false);
     this.sprintBtn?.classList.remove('is-active');
+    this.interactBtn?.classList.remove('is-active');
   }
 
   bind() {
@@ -103,9 +105,16 @@ export class VirtualJoystick {
     this.sprintBtn?.addEventListener('pointerup', endSprint);
     this.sprintBtn?.addEventListener('pointercancel', endSprint);
 
-    this.interactBtn?.addEventListener('click', (e) => {
+    this.interactBtn?.addEventListener('pointerdown', (e) => {
       e.stopPropagation();
-      this.inputManager.emit('interact');
+      this.inputManager.setVirtualJump(true);
+      this.interactBtn.classList.add('is-active');
     });
+    const endJump = () => {
+      this.inputManager.setVirtualJump(false);
+      this.interactBtn?.classList.remove('is-active');
+    };
+    this.interactBtn?.addEventListener('pointerup', endJump);
+    this.interactBtn?.addEventListener('pointercancel', endJump);
   }
 }

@@ -86,7 +86,7 @@ export class ThirdPersonCamera {
       const prevDefault = THREE.MathUtils.lerp(6.5, 9.25, this.lastAspectFactor);
       const nextDefault = THREE.MathUtils.lerp(6.5, 9.25, nextT);
       const zoomOffset = this.distance - prevDefault;
-      this.distance = THREE.MathUtils.clamp(nextDefault + zoomOffset, 3.4, 14.0);
+      this.distance = THREE.MathUtils.clamp(nextDefault + zoomOffset, 4.4, 11.2);
       this.lastAspectFactor = nextT;
     }
   }
@@ -311,7 +311,7 @@ export class ThirdPersonCamera {
 
     this.yaw -= deltas.lookX * 0.0055;
     this.pitch = THREE.MathUtils.clamp(this.pitch + deltas.lookY * 0.0045, -0.15, 0.78);
-    this.distance = THREE.MathUtils.clamp(this.distance + deltas.zoom, 3.4, 14.0);
+    this.distance = THREE.MathUtils.clamp(this.distance + deltas.zoom, 4.4, 11.2);
 
     // Subtle Smooth Auto-Follow: gently swings camera behind movement direction when not dragging
     if (playerVelocity && this.manualLookCooldown <= 0) {

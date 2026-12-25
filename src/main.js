@@ -318,7 +318,6 @@ async function start3DWorld(loadingScreen, quickView, mobileNav, onboardingHints
   journeyScene.onDogPet = showDogPetToast;
 
   inputManager.on('interact', () => {
-    if (journeyScene.hasStarted && journeyScene.tryPetNearbyDog()) return;
     stationPopup.reopenIfInside();
   });
 

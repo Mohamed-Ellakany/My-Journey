@@ -200,7 +200,7 @@ export function applyStaticTranslations() {
 
   // Mobile action buttons
   const interactBtn = document.getElementById('mobile-interact-btn');
-  if (interactBtn) interactBtn.textContent = ar ? 'معلومات' : 'INFO';
+  if (interactBtn) interactBtn.textContent = ar ? 'نط' : 'JUMP';
   const sprintBtn = document.getElementById('mobile-sprint-btn');
   if (sprintBtn) sprintBtn.textContent = ar ? 'جري' : 'RUN';
 
