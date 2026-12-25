@@ -1,0 +1,224 @@
+{
+  "driveFolderUrl": "https://drive.google.com/drive/folders/1sHAngHyqfLuif4jBvVnwXmO_2X2_f7V-",
+  "updatedAt": "2026-12-25T01:25:51.594Z",
+  "folders": [
+    {
+      "id": "1WddUsQAfz_hHQS9-41caOit6WiZgESiR",
+      "slug": "alx-certificate",
+      "name": "ALX Certificate",
+      "accent": "#22c55e",
+      "driveUrl": "https://drive.google.com/drive/folders/1WddUsQAfz_hHQS9-41caOit6WiZgESiR",
+      "items": [
+        {
+          "id": "1bL6ncgwYRsoAY8CXt-NJnCQIsf2IfOhr",
+          "title": "alx - aice",
+          "fileName": "alx - aice.png",
+          "localUrl": "./certificates/alx-certificate/alx-aice.png",
+          "driveUrl": "https://drive.google.com/file/d/1bL6ncgwYRsoAY8CXt-NJnCQIsf2IfOhr/view?usp=drivesdk",
+          "type": "image"
+        }
+      ]
+    },
+    {
+      "id": "1MqUO4eaHyD1fkRb6o0bubTZ5qy-PJm4c",
+      "slug": "corsera-certification",
+      "name": "Corsera Certification",
+      "accent": "#0056d2",
+      "driveUrl": "https://drive.google.com/drive/folders/1MqUO4eaHyD1fkRb6o0bubTZ5qy-PJm4c",
+      "items": [
+        {
+          "id": "1E7HXI5f-mmCyZJ1m8HI7pWlfqxeWnlU4",
+          "title": "Foundation of UX",
+          "fileName": "Foundation of UX.pdf",
+          "localUrl": "./certificates/corsera-certification/foundation-of-ux.pdf",
+          "driveUrl": "https://drive.google.com/file/d/1E7HXI5f-mmCyZJ1m8HI7pWlfqxeWnlU4/view?usp=drivesdk",
+          "type": "pdf"
+        },
+        {
+          "id": "1un5wPHUQMUzymcTL-jpuWOT005rRFZDP",
+          "title": "UX Design Process",
+          "fileName": "UX Design Process.pdf",
+          "localUrl": "./certificates/corsera-certification/ux-design-process.pdf",
+          "driveUrl": "https://drive.google.com/file/d/1un5wPHUQMUzymcTL-jpuWOT005rRFZDP/view?usp=drivesdk",
+          "type": "pdf"
+        }
+      ]
+    },
+    {
+      "id": "1sww6RVIh6Ap84FQrK3Bj4CFANxcVoQ7P",
+      "slug": "edraak-certification",
+      "name": "Edraak Certification",
+      "accent": "#10b981",
+      "driveUrl": "https://drive.google.com/drive/folders/1sww6RVIh6Ap84FQrK3Bj4CFANxcVoQ7P",
+      "items": [
+        {
+          "id": "1jVMzDvw6e8os-y_bSXLMjC8YBoDedt3q",
+          "title": "UX Design",
+          "fileName": "UX Design.pdf",
+          "localUrl": "./certificates/edraak-certification/ux-design.pdf",
+          "driveUrl": "https://drive.google.com/file/d/1jVMzDvw6e8os-y_bSXLMjC8YBoDedt3q/view?usp=drivesdk",
+          "type": "pdf"
+        },
+        {
+          "id": "1v5zX93qzq9NVx0WjCnswJFfLWmZv9biD",
+          "title": "UX Research",
+          "fileName": "UX Research.pdf",
+          "localUrl": "./certificates/edraak-certification/ux-research.pdf",
+          "driveUrl": "https://drive.google.com/file/d/1v5zX93qzq9NVx0WjCnswJFfLWmZv9biD/view?usp=drivesdk",
+          "type": "pdf"
+        }
+      ]
+    },
+    {
+      "id": "1nxwQ4h6sRAIDBZ3Te4hKc2nznVCRYzFN",
+      "slug": "gdsc-certifications",
+      "name": "GDSC Certifications",
+      "accent": "#4285f4",
+      "driveUrl": "https://drive.google.com/drive/folders/1nxwQ4h6sRAIDBZ3Te4hKc2nznVCRYzFN",
+      "items": [
+        {
+          "id": "1VSCNc1-ZJ7D9ACGiV2rU1mP25wvCjwBu",
+          "title": "Ellakany GDSC 2022 Core team Certificates from Global - MENAT",
+          "fileName": "Ellakany GDSC 2022 Core team Certificates from Global - MENAT.pdf",
+          "localUrl": "./certificates/gdsc-certifications/ellakany-gdsc-2022-core-team-certificates-from-global-menat.pdf",
+          "driveUrl": "https://drive.google.com/file/d/1VSCNc1-ZJ7D9ACGiV2rU1mP25wvCjwBu/view?usp=drivesdk",
+          "type": "pdf"
+        }
+      ]
+    },
+    {
+      "id": "1r2kgxUB_66qynV00bss2Zd1_5a1nPhBS",
+      "slug": "iti",
+      "name": "ITI ",
+      "accent": "#f43f5e",
+      "driveUrl": "https://drive.google.com/drive/folders/1r2kgxUB_66qynV00bss2Zd1_5a1nPhBS",
+      "items": [
+        {
+          "id": "1N6C_fLAwJhKV3mjo_8tJ97mw0eDrHCBC",
+          "title": "ITI Certificate",
+          "fileName": "ITI Certificate.pdf",
+          "localUrl": "./certificates/iti/iti-certificate.pdf",
+          "driveUrl": "https://drive.google.com/file/d/1N6C_fLAwJhKV3mjo_8tJ97mw0eDrHCBC/view?usp=drivesdk",
+          "type": "pdf"
+        }
+      ]
+    },
+    {
+      "id": "1pDW0IhKLVM4_6I_Z3OHqBarV2tx0VVMg",
+      "slug": "itida",
+      "name": "ITIDA",
+      "accent": "#f59e0b",
+      "driveUrl": "https://drive.google.com/drive/folders/1pDW0IhKLVM4_6I_Z3OHqBarV2tx0VVMg",
+      "items": [
+        {
+          "id": "1lcFxUYX26PshZhE3slnhJc5kUubNycPr",
+          "title": "ITIDA Gigs",
+          "fileName": "ITIDA Gigs.pdf",
+          "localUrl": "./certificates/itida/itida-gigs.pdf",
+          "driveUrl": "https://drive.google.com/file/d/1lcFxUYX26PshZhE3slnhJc5kUubNycPr/view?usp=drivesdk",
+          "type": "pdf"
+        }
+      ]
+    },
+    {
+      "id": "18I789noTk_4Nnt65CpsPkIEUercnTmJR",
+      "slug": "orange-certificate",
+      "name": "Orange Certificate",
+      "accent": "#ff7900",
+      "driveUrl": "https://drive.google.com/drive/folders/18I789noTk_4Nnt65CpsPkIEUercnTmJR",
+      "items": [
+        {
+          "id": "1WN9H_F3zdbG1g0T6pDdjVBOkruJqf3if",
+          "title": "Orange Digital Center Internship Certificate",
+          "fileName": "Orange Digital Center Internship Certificate.pdf",
+          "localUrl": "./certificates/orange-certificate/orange-digital-center-internship-certificate.pdf",
+          "driveUrl": "https://drive.google.com/file/d/1WN9H_F3zdbG1g0T6pDdjVBOkruJqf3if/view?usp=drivesdk",
+          "type": "pdf"
+        }
+      ]
+    },
+    {
+      "id": "1QLrZ1ZtCsIifGWCZWZar-GEybjMM_3V1",
+      "slug": "route",
+      "name": "Route",
+      "accent": "#38bdf8",
+      "driveUrl": "https://drive.google.com/drive/folders/1QLrZ1ZtCsIifGWCZWZar-GEybjMM_3V1",
+      "items": [
+        {
+          "id": "15yY7GTtLXiV_Y6oEJtQeiElDjah2yUvT",
+          "title": "Full Stack Development Route",
+          "fileName": "Full Stack Development Route.pdf",
+          "localUrl": "./certificates/route/full-stack-development-route.pdf",
+          "driveUrl": "https://drive.google.com/file/d/15yY7GTtLXiV_Y6oEJtQeiElDjah2yUvT/view?usp=drivesdk",
+          "type": "pdf"
+        }
+      ]
+    },
+    {
+      "id": "15Hl9DfhjX50AXPhsP54qWwHlie4Y22wh",
+      "slug": "routeup-certificates",
+      "name": "RouteUp Certificates",
+      "accent": "#6366f1",
+      "driveUrl": "https://drive.google.com/drive/folders/15Hl9DfhjX50AXPhsP54qWwHlie4Y22wh",
+      "items": [
+        {
+          "id": "1TIrzA1qePB4WJxXJykaccJd-Qie3Yt7-",
+          "title": "Agile in Action RouteUp",
+          "fileName": "Agile in Action RouteUp.pdf",
+          "localUrl": "./certificates/routeup-certificates/agile-in-action-routeup.pdf",
+          "driveUrl": "https://drive.google.com/file/d/1TIrzA1qePB4WJxXJykaccJd-Qie3Yt7-/view?usp=drivesdk",
+          "type": "pdf"
+        },
+        {
+          "id": "1G8Gxs-0674u80tmRDI9IKuHsHVb4AAo9",
+          "title": "First Technical Interview RouteUp",
+          "fileName": "First Technical Interview RouteUp.pdf",
+          "localUrl": "./certificates/routeup-certificates/first-technical-interview-routeup.pdf",
+          "driveUrl": "https://drive.google.com/file/d/1G8Gxs-0674u80tmRDI9IKuHsHVb4AAo9/view?usp=drivesdk",
+          "type": "pdf"
+        },
+        {
+          "id": "1zOwJeOWZUop8gMZfTQvHhPU_b3O9WuqR",
+          "title": "Production-Ready API Development RouteUp",
+          "fileName": "Production-Ready API Development RouteUp.pdf",
+          "localUrl": "./certificates/routeup-certificates/production-ready-api-development-routeup.pdf",
+          "driveUrl": "https://drive.google.com/file/d/1zOwJeOWZUop8gMZfTQvHhPU_b3O9WuqR/view?usp=drivesdk",
+          "type": "pdf"
+        },
+        {
+          "id": "1DtX4oNDSKAPcTwMPC_AjFlbhQgPBB7yo",
+          "title": "System Design RouteUp",
+          "fileName": "System Design RouteUp.pdf",
+          "localUrl": "./certificates/routeup-certificates/system-design-routeup.pdf",
+          "driveUrl": "https://drive.google.com/file/d/1DtX4oNDSKAPcTwMPC_AjFlbhQgPBB7yo/view?usp=drivesdk",
+          "type": "pdf"
+        },
+        {
+          "id": "12aYF1nm0RoJ23l9IFmh1MoHqolNsxbcB",
+          "title": "The Mental Game of Success RouteUp",
+          "fileName": "The Mental Game of Success RouteUp.pdf",
+          "localUrl": "./certificates/routeup-certificates/the-mental-game-of-success-routeup.pdf",
+          "driveUrl": "https://drive.google.com/file/d/12aYF1nm0RoJ23l9IFmh1MoHqolNsxbcB/view?usp=drivesdk",
+          "type": "pdf"
+        }
+      ]
+    },
+    {
+      "id": "1ZqV4F6QskLedCbR4rk8tPYUS--VdXzNA",
+      "slug": "udacity-certification",
+      "name": "Udacity Certification",
+      "accent": "#02b3e4",
+      "driveUrl": "https://drive.google.com/drive/folders/1ZqV4F6QskLedCbR4rk8tPYUS--VdXzNA",
+      "items": [
+        {
+          "id": "153IwgIeGW-YLnY_FjRlZ6ocm7gxHBiMl",
+          "title": "udacity web",
+          "fileName": "udacity web.pdf",
+          "localUrl": "./certificates/udacity-certification/udacity-web.pdf",
+          "driveUrl": "https://drive.google.com/file/d/153IwgIeGW-YLnY_FjRlZ6ocm7gxHBiMl/view?usp=drivesdk",
+          "type": "pdf"
+        }
+      ]
+    }
+  ]
+}

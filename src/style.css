@@ -1,0 +1,1400 @@
+@import "tailwindcss";
+
+:root {
+  --bg-deep: #090b10;
+  --surface: rgba(13, 16, 23, 0.82);
+  --surface-elevated: rgba(255, 255, 255, 0.055);
+  --ink: #f4f6fa;
+  --ink-strong: #ffffff;
+  --muted: #94a3b8;
+  --border: rgba(255, 255, 255, 0.13);
+  --accent: #3b82f6;
+  --accent-soft: rgba(59, 130, 246, 0.16);
+  --accent-border: rgba(59, 130, 246, 0.42);
+  --nav-bg: transparent;
+  --nav-ink: rgba(244, 246, 250, 0.78);
+  --nav-muted: rgba(148, 163, 184, 0.85);
+  --btn-primary-bg: #f4f6fa;
+  --btn-primary-ink: #0b0d12;
+  --hairline: rgba(255, 255, 255, 0.18);
+  /* Legacy aliases */
+  --ivory: var(--ink);
+  --titanium: var(--muted);
+  --amber: var(--accent);
+}
+
+body.is-day {
+  --bg-deep: #dce8f5;
+  --surface: rgba(248, 250, 252, 0.9);
+  --surface-elevated: rgba(15, 23, 42, 0.045);
+  --ink: #0f172a;
+  --ink-strong: #020617;
+  --muted: #475569;
+  --border: rgba(15, 23, 42, 0.13);
+  --accent: #2563eb;
+  --accent-soft: rgba(37, 99, 235, 0.11);
+  --accent-border: rgba(37, 99, 235, 0.35);
+  --nav-bg: transparent;
+  --nav-ink: #f8fafc;
+  --nav-muted: rgba(248, 250, 252, 0.78);
+  --btn-primary-bg: #0f172a;
+  --btn-primary-ink: #f8fafc;
+  --hairline: rgba(15, 23, 42, 0.22);
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+input,
+textarea {
+  user-select: text;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--bg-deep);
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: #f8fafc;
+}
+
+.font-display {
+  font-family: 'Poppins', system-ui, sans-serif;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Open Editorial Navigation — ALWAYS transparent (no background bar) */
+header,
+body.is-day header {
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border-bottom: none !important;
+}
+
+#brand-home-btn span {
+  color: var(--nav-ink) !important;
+  text-shadow: 0 2px 12px rgba(6, 12, 28, 0.72), 0 1px 3px rgba(0, 0, 0, 0.65);
+}
+
+#brand-home-btn svg path {
+  stroke: var(--nav-ink) !important;
+  filter: drop-shadow(0 2px 6px rgba(6, 12, 28, 0.65));
+}
+
+#brand-home-btn svg circle {
+  fill: var(--accent) !important;
+}
+
+#day-night-mode-label {
+  color: var(--nav-ink) !important;
+  font-weight: 600;
+  text-shadow: 0 2px 12px rgba(6, 12, 28, 0.75), 0 1px 3px rgba(0, 0, 0, 0.65);
+}
+
+#day-night-time {
+  color: var(--nav-muted) !important;
+  font-weight: 500;
+  text-shadow: 0 2px 10px rgba(6, 12, 28, 0.7), 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+
+/* Floating Apple Liquid Glass Center Nav Capsule */
+header nav {
+  position: relative;
+  overflow: hidden;
+  padding: 0.22rem 0.28rem;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: url(#liquid-glass-refract) blur(4px) saturate(145%) brightness(1.06);
+  -webkit-backdrop-filter: blur(8px) saturate(160%) brightness(1.06);
+  box-shadow:
+    inset 1px 1px 1px -0.5px rgba(255, 255, 255, 0.34),
+    inset -1px -1px 1px -0.5px rgba(255, 255, 255, 0.18),
+    inset 0 0 14px 1px rgba(255, 255, 255, 0.06),
+    0 10px 28px rgba(0, 0, 0, 0.24);
+  gap: 0.2rem !important;
+  transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+header nav::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.02) 30%,
+    rgba(255, 255, 255, 0) 70%,
+    rgba(255, 255, 255, 0.08) 100%
+  );
+  z-index: 0;
+}
+
+header nav > * {
+  position: relative;
+  z-index: 1;
+}
+
+body.is-day header nav {
+  background: rgba(15, 23, 42, 0.12);
+  border-color: rgba(255, 255, 255, 0.22);
+  backdrop-filter: url(#liquid-glass-refract) blur(4px) saturate(145%) brightness(1.04);
+  -webkit-backdrop-filter: blur(8px) saturate(160%) brightness(1.04);
+  box-shadow:
+    inset 1px 1px 1px -0.5px rgba(255, 255, 255, 0.4),
+    inset -1px -1px 1px -0.5px rgba(255, 255, 255, 0.22),
+    inset 0 0 14px 1px rgba(255, 255, 255, 0.08),
+    0 10px 28px rgba(15, 23, 42, 0.18);
+}
+
+.editorial-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  padding: 0.32rem 0.68rem;
+  border-radius: 9999px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.9);
+  opacity: 0.96;
+  text-shadow: 0 1px 8px rgba(6, 12, 28, 0.45);
+  background: transparent !important;
+  border: 1px solid transparent;
+  transition: color 0.22s ease, opacity 0.22s ease, background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+
+/* Crisp readable Hero text over bright sky in Light mode (NO background box) */
+body.is-day #hero-text-wrap p,
+body.is-day #hero-text-wrap div,
+body.is-day #hero-text-wrap span {
+  text-shadow: 0 2px 14px rgba(8, 18, 38, 0.58), 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+body.is-day #hero-text-wrap p {
+  color: #f8fafc !important;
+  font-weight: 500;
+}
+body.is-day #hero-text-wrap .text-journey,
+.text-journey {
+  color: #3b82f6 !important;
+  text-shadow: 0 4px 18px rgba(6, 12, 28, 0.42);
+}
+
+.editorial-nav-link .nav-idx,
+body.is-day .editorial-nav-link .nav-idx {
+  font-size: 0.62rem;
+  font-weight: 700;
+  color: #60a5fa;
+  opacity: 0.95;
+  text-shadow: 0 1px 8px rgba(6, 12, 28, 0.55);
+  transition: color 0.22s ease;
+}
+
+.editorial-nav-link::after {
+  display: none;
+}
+
+.editorial-nav-link:hover,
+.editorial-nav-link.is-active {
+  color: #ffffff;
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.3),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.1);
+}
+
+/* Minimal Liquid Glass Icon Buttons (Winter / Sound / Controls) */
+.hud-icon-btn {
+  color: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: url(#liquid-glass-refract) blur(4px) saturate(145%) brightness(1.06);
+  -webkit-backdrop-filter: blur(8px) saturate(160%) brightness(1.06);
+  box-shadow:
+    inset 1px 1px 1px -0.5px rgba(255, 255, 255, 0.32),
+    inset -1px -1px 1px -0.5px rgba(255, 255, 255, 0.16),
+    0 6px 18px rgba(0, 0, 0, 0.22);
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+}
+
+body.is-day .hud-icon-btn {
+  background: rgba(15, 23, 42, 0.12);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.hud-icon-btn:hover {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(255, 255, 255, 0.16);
+}
+
+#winter-toggle.is-active {
+  color: #bae6fd;
+  border-color: rgba(125, 211, 252, 0.85);
+  background: rgba(56, 189, 248, 0.22);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+}
+
+/* Tactile Mode Switch — unified with theme palette */
+.mode-switch {
+  background: none;
+  border: none;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+}
+
+.mode-switch-track {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 72px;
+  height: 34px;
+  padding: 3px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.38),
+    0 4px 14px rgba(0, 0, 0, 0.28);
+  transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+}
+
+body.is-day .mode-switch-track {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.55);
+  box-shadow:
+    inset 0 2px 4px rgba(15, 23, 42, 0.14),
+    0 2px 10px rgba(15, 23, 42, 0.12);
+}
+
+.mode-switch-thumb {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 34px;
+  height: 26px;
+  border-radius: 9999px;
+  /* Night state: crisp slate-blue accent pillow */
+  background: radial-gradient(110% 130% at 32% 24%, #60a5fa 0%, #2563eb 56%, #1e3a8a 100%);
+  box-shadow:
+    inset 0 1.5px 3px rgba(219, 234, 254, 0.55),
+    inset 0 -3px 6px rgba(15, 23, 42, 0.45),
+    0 3px 10px rgba(37, 99, 235, 0.4);
+  transform: translateX(30px);
+  transition:
+    transform 0.42s cubic-bezier(0.34, 1.4, 0.5, 1),
+    background 0.35s ease,
+    box-shadow 0.35s ease;
+}
+
+body.is-day .mode-switch-thumb {
+  transform: translateX(0px);
+  background: radial-gradient(110% 130% at 32% 24%, #3b82f6 0%, #2563eb 58%, #1d4ed8 100%);
+  box-shadow:
+    inset 0 1.5px 3px rgba(255, 255, 255, 0.5),
+    0 3px 10px rgba(37, 99, 235, 0.38);
+}
+
+.mode-switch-icon {
+  position: relative;
+  z-index: 2;
+  width: 31px;
+  height: 26px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.3s ease, transform 0.35s ease;
+}
+
+.mode-switch-sun {
+  color: rgba(244, 246, 250, 0.55);
+}
+
+.mode-switch-moon {
+  color: #ffffff;
+}
+
+body.is-day .mode-switch-sun {
+  color: #ffffff;
+  transform: rotate(20deg);
+}
+
+body.is-day .mode-switch-moon {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+/* Unified Glass Surface for HUD, Progress Bar, Modals & Popups */
+.hud-glass,
+.station-card-surface {
+  background: var(--surface) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--ink) !important;
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.28);
+  transition: background 0.45s ease, border-color 0.45s ease, color 0.45s ease;
+}
+
+body.is-day .hud-glass,
+body.is-day .station-card-surface {
+  box-shadow: 0 14px 36px rgba(15, 23, 42, 0.14);
+}
+
+/* Automatic unified theme re-skinning for all inner modals, Achievements, Projects & Popups */
+#detail-modal-backdrop {
+  background: rgba(5, 8, 15, 0.65);
+  transition: background 0.45s ease;
+}
+body.is-day #detail-modal-backdrop {
+  background: rgba(15, 23, 42, 0.32);
+}
+
+#detail-modal-panel h2,
+#detail-modal-panel h3,
+#detail-modal-panel h4,
+#station-popup h2,
+#station-popup h3,
+#station-popup h4,
+#detail-modal-panel .text-white,
+#station-popup .text-white,
+#journey-progress-hud .text-white {
+  color: var(--ink-strong) !important;
+}
+
+#detail-modal-panel .text-slate-100,
+#detail-modal-panel .text-slate-200,
+#detail-modal-panel .text-slate-300,
+#detail-modal-panel .text-slate-400,
+#station-popup .text-slate-100,
+#station-popup .text-slate-200\/95,
+#station-popup .text-slate-300,
+#station-popup .text-slate-400,
+#journey-progress-hud .text-slate-300 {
+  color: var(--muted) !important;
+}
+
+/* Station Popup — crisp dedicated Light & Dark contrast (ID-scoped so specificity always wins) */
+#station-popup .station-period {
+  color: rgba(203, 213, 225, 0.85) !important;
+}
+body.is-day #station-popup .station-period {
+  color: #334155 !important;
+}
+
+#station-popup .station-subtitle {
+  color: var(--st-sub-dark, #93c5fd) !important;
+}
+body.is-day #station-popup .station-subtitle {
+  color: var(--st-sub-light, #003399) !important;
+}
+
+body.is-day #station-popup .station-num-badge {
+  color: var(--st-sub-light, #0f172a) !important;
+  background: rgba(15, 23, 42, 0.08) !important;
+  border-color: var(--st-sub-light, rgba(15, 23, 42, 0.35)) !important;
+  font-weight: 700 !important;
+}
+
+/* Tag chips inside StationPopup & DetailModals — ID-scoped high contrast in BOTH modes */
+#station-popup .popup-tag,
+#detail-modal-panel .popup-tag {
+  color: #f1f5f9 !important;
+  background: rgba(255, 255, 255, 0.09) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+}
+body.is-day #station-popup .popup-tag,
+body.is-day #detail-modal-panel .popup-tag {
+  color: #0f172a !important;
+  background: rgba(15, 23, 42, 0.07) !important;
+  border: 1px solid rgba(15, 23, 42, 0.2) !important;
+  font-weight: 600 !important;
+}
+
+/* ==========================================================
+   Apple iOS 26 Liquid Glass — Crystal-Clear Refracting Docks
+   (Matches reference: near-transparent body, bent edge light,
+    razor-sharp rim highlight, bare inner items + soft active lens)
+   ========================================================== */
+#journey-progress-hud .hud-glass {
+  position: relative;
+  overflow: hidden;
+  border-radius: 9999px !important;
+  padding: 0.24rem 0.3rem !important;
+  /* Crystal-clear interior — NOT milky white */
+  background: rgba(255, 255, 255, 0.055) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  backdrop-filter: url(#liquid-glass-refract) blur(4px) saturate(145%) brightness(1.06) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(160%) brightness(1.06) !important;
+  box-shadow:
+    /* Subtle directional specular rim like real curved glass */
+    inset 1px 1px 1px -0.5px rgba(255, 255, 255, 0.34),
+    inset -1px -1px 1px -0.5px rgba(255, 255, 255, 0.18),
+    inset 0 0 14px 1px rgba(255, 255, 255, 0.06),
+    0 10px 28px rgba(0, 0, 0, 0.28) !important;
+  color: #ffffff !important;
+}
+
+#journey-progress-hud > div:last-child.hud-glass {
+  padding: 0.26rem 0.3rem 0.26rem 0.8rem !important;
+  gap: 0.6rem !important;
+}
+
+#journey-progress-hud > div:last-child.hud-glass .flex.flex-col {
+  min-width: 120px !important;
+}
+
+/* Soft edge bevel sheen (subtle, never washes out clarity) */
+#journey-progress-hud .hud-glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.14) 0%,
+    rgba(255, 255, 255, 0.02) 28%,
+    rgba(255, 255, 255, 0) 72%,
+    rgba(255, 255, 255, 0.09) 100%
+  );
+  z-index: 0;
+}
+
+#journey-progress-hud .hud-glass > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Day mode stays crystal-clear liquid glass with slight dark tint for crisp white text */
+body.is-day #journey-progress-hud .hud-glass {
+  background: rgba(15, 23, 42, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  backdrop-filter: url(#liquid-glass-refract) blur(4px) saturate(145%) brightness(1.04) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(160%) brightness(1.04) !important;
+  box-shadow:
+    inset 1px 1px 1px -0.5px rgba(255, 255, 255, 0.4),
+    inset -1px -1px 1px -0.5px rgba(255, 255, 255, 0.22),
+    inset 0 0 14px 1px rgba(255, 255, 255, 0.08),
+    0 10px 28px rgba(15, 23, 42, 0.22) !important;
+  color: #ffffff !important;
+}
+
+/* Inner station items: bare & floating like "Inbox", NO cluttered borders! */
+#journey-progress-hud .station-jump-pill,
+body.is-day #journey-progress-hud .station-jump-pill {
+  padding: 0.3rem 0.64rem !important;
+  font-size: 10px !important;
+  border-radius: 9999px !important;
+  font-weight: 500 !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+  background: transparent !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  transition: background 0.22s ease, box-shadow 0.22s ease, color 0.22s ease, transform 0.22s ease !important;
+}
+
+/* Soft floating glass lens on hover (matches "Command" active pill in reference) */
+#journey-progress-hud .station-jump-pill:hover,
+body.is-day #journey-progress-hud .station-jump-pill:hover {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.32),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Visited station pill gets soft translucent lens like the selected "Command" button */
+#journey-progress-hud .station-jump-pill.is-visited,
+body.is-day #journey-progress-hud .station-jump-pill.is-visited {
+  color: #ffffff !important;
+  background: rgba(255, 255, 255, 0.18) !important;
+  border-color: rgba(255, 255, 255, 0.24) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.38),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.14) !important;
+}
+
+/* Tech Stack pill inside right dock — matches the soft active glass lens */
+#journey-progress-hud #quick-tech-btn,
+body.is-day #journey-progress-hud #quick-tech-btn {
+  padding: 0.3rem 0.72rem !important;
+  font-size: 10px !important;
+  border-radius: 9999px !important;
+  font-weight: 500 !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+  background: rgba(255, 255, 255, 0.14) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, 0.2),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.08) !important;
+  transition: background 0.22s ease, border-color 0.22s ease, transform 0.22s ease !important;
+}
+
+#journey-progress-hud #quick-tech-btn:hover,
+body.is-day #journey-progress-hud #quick-tech-btn:hover {
+  background: rgba(255, 255, 255, 0.26) !important;
+  border-color: rgba(255, 255, 255, 0.38) !important;
+}
+
+/* Crisp readable white progress label & percentage */
+#journey-progress-hud .text-slate-300,
+body.is-day #journey-progress-hud .text-slate-300 {
+  font-size: 10px !important;
+  color: rgba(255, 255, 255, 0.92) !important;
+  font-weight: 500;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+
+#journey-progress-hud #progress-percent,
+body.is-day #journey-progress-hud #progress-percent {
+  font-size: 10px !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+
+#journey-progress-hud .bg-white\/10,
+body.is-day #journey-progress-hud .bg-white\/10 {
+  background: rgba(255, 255, 255, 0.22) !important;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.2);
+}
+
+/* Protect CTA button text so it stays crisp white on solid button fill */
+#station-popup #popup-cta-btn,
+#station-popup #popup-cta-btn span,
+#station-popup #popup-cta-btn svg {
+  color: #ffffff !important;
+}
+
+/* Highlighted project mini-cards in Light mode */
+body.is-day #station-popup .project-mini-card {
+  background: rgba(15, 23, 42, 0.045) !important;
+  border-color: rgba(15, 23, 42, 0.16) !important;
+}
+body.is-day #station-popup .project-mini-card:hover {
+  background: rgba(15, 23, 42, 0.09) !important;
+  border-color: var(--st-primary, #2563eb) !important;
+}
+body.is-day #station-popup .project-mini-card .text-white {
+  color: #0f172a !important;
+}
+
+/* Detail Modal close/action buttons & highlight text in Light mode */
+body.is-day #detail-modal-panel p,
+body.is-day #detail-modal-panel li,
+body.is-day #detail-modal-panel span:not([class*="bg-"]) {
+  color: inherit;
+}
+body.is-day #detail-modal-panel .text-slate-100,
+body.is-day #detail-modal-panel .text-slate-200 {
+  color: #1e293b !important;
+}
+body.is-day #detail-modal-panel .text-slate-300,
+body.is-day #detail-modal-panel .text-slate-400,
+body.is-day #detail-modal-panel .text-slate-500 {
+  color: #475569 !important;
+}
+body.is-day #detail-modal-panel .bg-gradient-to-br {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(248, 250, 252, 0.95), rgba(37, 99, 235, 0.08)) !important;
+  border-color: rgba(16, 185, 129, 0.35) !important;
+}
+body.is-day #detail-modal-panel .bg-gradient-to-b {
+  background: linear-gradient(180deg, rgba(37, 99, 235, 0.08), rgba(248, 250, 252, 0.95)) !important;
+}
+body.is-day #detail-modal-panel [class*="text-emerald-"] {
+  color: #047857 !important;
+}
+body.is-day #detail-modal-panel [class*="text-sky-"] {
+  color: #0369a1 !important;
+}
+body.is-day #detail-modal-panel .shadow-lg {
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12) !important;
+}
+body.is-day #detail-modal-panel .text-white.font-display.font-bold.text-sm {
+  color: #ffffff !important;
+}
+
+/* Unify legacy purple/amber badges inside modals & popups to single clean accent */
+#detail-modal-panel [class*="bg-purple-"],
+#detail-modal-panel [class*="bg-amber-"],
+#station-popup [class*="bg-purple-"] {
+  background: var(--accent-soft) !important;
+  border-color: var(--accent-border) !important;
+  color: var(--accent) !important;
+}
+
+#detail-modal-panel [class*="text-purple-"],
+#detail-modal-panel [class*="text-amber-"],
+#station-popup [class*="text-purple-"],
+#journey-progress-hud [class*="text-purple-"] {
+  color: var(--accent) !important;
+}
+
+#detail-modal-panel [class*="bg-white\/"],
+#station-popup [class*="bg-white\/"],
+#journey-progress-hud [class*="bg-white\/"] {
+  background: var(--surface-elevated) !important;
+  border-color: var(--border) !important;
+}
+
+#detail-modal-panel [class*="border-white\/"],
+#station-popup [class*="border-white\/"],
+#journey-progress-hud [class*="border-white\/"] {
+  border-color: var(--border) !important;
+}
+
+#detail-modal-panel input,
+#detail-modal-panel textarea {
+  background: var(--surface-elevated) !important;
+  color: var(--ink) !important;
+  border-color: var(--border) !important;
+}
+
+/* Progress bar fill uses unified accent */
+#progress-bar-fill {
+  background: var(--accent) !important;
+}
+
+/* Hero Typography & Primary Button */
+.text-journey {
+  color: var(--accent);
+  filter: none;
+}
+
+.btn-editorial {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.78rem 1.65rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-ink);
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  overflow: hidden;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.28);
+  transition: border-color 0.25s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+body.is-day .btn-editorial {
+  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  color: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.45),
+    0 12px 28px rgba(37, 99, 235, 0.34);
+}
+
+body.is-day .btn-editorial-fill {
+  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+}
+
+body.is-day .btn-editorial:hover {
+  border-color: rgba(255, 255, 255, 0.65);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 14px 32px rgba(29, 78, 216, 0.42);
+}
+
+.btn-editorial-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 0;
+}
+
+.btn-editorial-label {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.btn-editorial-arrow {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-editorial .tick {
+  display: none;
+}
+
+.btn-editorial:hover {
+  border-color: var(--accent);
+  color: #ffffff;
+  transform: translateY(-2px);
+}
+
+.btn-editorial:hover .btn-editorial-fill {
+  transform: scaleX(1);
+}
+
+.btn-editorial:hover .btn-editorial-arrow {
+  transform: translateX(4px);
+}
+
+.btn-editorial:active {
+  transform: translateY(0) scale(0.98);
+}
+
+/* Clean natural cutout shadow — NO harsh retro glow line */
+.character-frame {
+  mask-image: linear-gradient(to top, transparent 0%, black 16%, black 100%);
+  -webkit-mask-image: linear-gradient(to top, transparent 0%, black 16%, black 100%);
+  filter: drop-shadow(0 14px 32px rgba(6, 12, 28, 0.62));
+  will-change: transform, opacity, filter;
+}
+
+.cyber-hair-halo,
+.cyber-hair-overlay {
+  display: none !important;
+}
+
+@keyframes cyberHairPulse {
+  0% {
+    opacity: 0.72;
+    transform: translateX(-50%) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.06);
+  }
+}
+
+@keyframes heroFloatPortrait {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(0.45deg);
+  }
+}
+
+@keyframes heroFloatText {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.hero-float-portrait {
+  animation: heroFloatPortrait 5.6s ease-in-out infinite;
+  will-change: transform;
+}
+
+.hero-float-text {
+  animation: heroFloatText 6.8s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Seated Mode Status Pill */
+#sit-status-pill {
+  animation: heroFloatText 3.4s ease-in-out infinite;
+}
+
+/* Station Side Popup Card */
+.station-card-surface {
+  background: linear-gradient(145deg, rgba(14, 22, 48, 0.88), rgba(7, 12, 28, 0.94));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+/* Progress Pills */
+.station-jump-pill.is-visited {
+  border-color: rgba(52, 211, 153, 0.5);
+  background: rgba(16, 185, 129, 0.15);
+  color: #ecfdf5;
+}
+
+/* Custom Scrollbar for Detail Modals */
+.modal-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.modal-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.modal-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.18);
+  border-radius: 9999px;
+}
+
+/* Hide scrollbar on mobile station pills */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Mobile Sprint Active State — unified cobalt-blue accent */
+#mobile-sprint-btn.is-active {
+  background: rgba(59, 130, 246, 0.45) !important;
+  border-color: rgba(147, 197, 253, 0.9) !important;
+  box-shadow: 0 0 18px rgba(59, 130, 246, 0.5);
+  color: #ffffff !important;
+}
+
+/* iPhone Lock-Screen Depth Effect on mobile: head sits crisply in front of the giant title */
+@media (max-width: 1023px) {
+  .hero-depth-title {
+    margin-top: 0.25rem;
+    text-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+  }
+  #hero-portrait-wrap .character-frame {
+    mask-image: linear-gradient(to top, transparent 0%, black 16%, black 100%);
+    -webkit-mask-image: linear-gradient(to top, transparent 0%, black 16%, black 100%);
+  }
+}
+
+/* ==========================================================
+   Deep Focus Coding Mode — Vignette + Liquid Glass Laptop Popup
+   ========================================================== */
+#focus-vignette {
+  background: radial-gradient(
+    ellipse at 34% 58%,
+    rgba(6, 10, 22, 0.04) 0%,
+    rgba(6, 10, 22, 0.42) 56%,
+    rgba(4, 7, 16, 0.82) 100%
+  );
+}
+
+body.is-focus-mode #journey-progress-hud {
+  opacity: 0.32;
+  transition: opacity 0.45s ease;
+}
+
+.focus-laptop-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border-radius: 22px;
+  background: rgba(10, 15, 28, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  box-shadow:
+    inset 1px 1px 1px rgba(255, 255, 255, 0.32),
+    inset -1px -1px 1px rgba(255, 255, 255, 0.1),
+    0 24px 64px rgba(0, 0, 0, 0.55);
+}
+
+.focus-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem 0.9rem;
+  background: rgba(255, 255, 255, 0.04);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.focus-mini-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  padding: 0.24rem 0.62rem;
+  border-radius: 9999px;
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  transition: background 0.2s ease, opacity 0.2s ease;
+}
+
+.focus-mini-pill:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.focus-mini-pill.is-muted {
+  opacity: 0.5;
+}
+
+.quran-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 10px;
+}
+
+.quran-eq i {
+  display: block;
+  width: 2px;
+  height: 100%;
+  border-radius: 2px;
+  background: #34d399;
+  animation: eqPulse 0.95s ease-in-out infinite alternate;
+}
+.quran-eq i:nth-child(2) { animation-delay: 0.22s; height: 65%; }
+.quran-eq i:nth-child(3) { animation-delay: 0.45s; height: 85%; }
+.focus-mini-pill.is-muted .quran-eq i { animation: none; height: 30%; background: #94a3b8; }
+
+@keyframes eqPulse {
+  from { transform: scaleY(0.3); }
+  to { transform: scaleY(1); }
+}
+
+/* Clean tall Liquid Glass card taking most of the right side */
+.focus-code-body {
+  flex: 1;
+  min-height: 0;
+  padding: 1.05rem 1.2rem;
+  overflow-y: auto;
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: #e2e8f0;
+  user-select: text;
+}
+
+.focus-code-pre {
+  display: inline;
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.focus-cursor {
+  display: inline-block;
+  width: 7px;
+  height: 13px;
+  margin-left: 2px;
+  vertical-align: -2px;
+  border-radius: 1px;
+  background: #38bdf8;
+  animation: focusBlink 0.9s steps(2, start) infinite;
+}
+
+@keyframes focusBlink {
+  to { opacity: 0; }
+}
+
+.tok-kw { color: #c084fc; }
+.tok-ns { color: #cbd5e1; }
+.tok-cm { color: #64748b; font-style: italic; }
+.tok-fn { color: #38bdf8; }
+.tok-ty { color: #fcd34d; }
+.tok-str { color: #86efac; }
+.tok-id { color: #f1f5f9; }
+
+.focus-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.52rem 0.95rem;
+  background: rgba(255, 255, 255, 0.03);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+
+
+/* Liquid Glass Journey Completed Achievement Toast */
+#journey-complete-toast {
+  background: rgba(16, 24, 42, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  backdrop-filter: url(#liquid-glass-refract) blur(14px) saturate(165%);
+  -webkit-backdrop-filter: blur(18px) saturate(165%);
+  box-shadow:
+    inset 1px 1px 1px rgba(255, 255, 255, 0.42),
+    0 18px 42px rgba(0, 0, 0, 0.42);
+  opacity: 0;
+  transform: translate(-50%, -14px) scale(0.94);
+  transition: opacity 0.42s ease, transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+#journey-complete-toast.is-shown {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+
+/* Hero Secondary Contact Pill */
+
+.hero-contact-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.42rem;
+  padding: 0.72rem 1.05rem;
+  border-radius: 9999px;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: url(#liquid-glass-refract) blur(6px) saturate(155%);
+  -webkit-backdrop-filter: blur(12px) saturate(165%);
+  box-shadow:
+    inset 1px 1px 1px -0.5px rgba(255, 255, 255, 0.38),
+    0 8px 22px rgba(0, 0, 0, 0.24);
+  transition: background 0.22s ease, border-color 0.22s ease, transform 0.22s ease;
+}
+
+.hero-contact-pill:hover {
+  background: rgba(255, 255, 255, 0.18);
+  border-color: rgba(255, 255, 255, 0.38);
+  transform: translateY(-1px);
+}
+
+body.is-day .hero-contact-pill {
+  background: rgba(15, 23, 42, 0.2);
+  border-color: rgba(255, 255, 255, 0.32);
+}
+
+/* Shadow-only readability for Hero eyebrow (exact amber color, no pill background) */
+.hero-eyebrow {
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.96),
+    0 2px 6px rgba(0, 0, 0, 0.88),
+    0 3px 16px rgba(0, 0, 0, 0.72),
+    0 0 24px rgba(0, 0, 0, 0.55);
+}
+
+/* Interactive Branching Certificates Tree */
+.cert-tree-root {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.cert-folder-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem 0.8rem;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.045);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--ink-strong);
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.cert-folder-btn:hover,
+.cert-folder-btn.is-open {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.22);
+}
+
+.cert-tree-branches {
+  position: relative;
+  margin-left: 1.15rem;
+  margin-top: 0.35rem;
+  padding-left: 0.85rem;
+  border-left: 1.5px solid rgba(255, 255, 255, 0.18);
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.cert-leaf-btn {
+  position: relative;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.48rem 0.72rem;
+  border-radius: 10px;
+  font-size: 12px;
+  text-align: left;
+  color: var(--muted);
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.cert-leaf-btn::before {
+  content: '';
+  position: absolute;
+  left: -0.85rem;
+  top: 50%;
+  width: 0.75rem;
+  height: 1.5px;
+  background: rgba(255, 255, 255, 0.18);
+}
+
+.cert-leaf-btn:hover {
+  color: var(--ink-strong);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.cert-leaf-btn.is-active {
+  color: var(--ink-strong);
+  background: rgba(16, 185, 129, 0.16);
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+body.is-day .cert-tree-branches {
+  border-left-color: rgba(15, 23, 42, 0.2);
+}
+
+body.is-day .cert-leaf-btn::before {
+  background: rgba(15, 23, 42, 0.2);
+}
+
+/* Clean inline Al-Minshawi Surah Tabs Bar (no overlapping menu) */
+.focus-quran-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  background: rgba(255, 255, 255, 0.03);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.focus-surah-tab {
+  padding: 0.22rem 0.58rem;
+  border-radius: 9999px;
+  font-size: 10.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.focus-surah-tab:hover {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+
+.focus-surah-tab.is-active {
+  background: rgba(16, 185, 129, 0.24);
+  border-color: rgba(52, 211, 153, 0.45);
+  color: #6ee7b7;
+}
+
+.focus-vol-slider {
+  width: 64px;
+  accent-color: #34d399;
+  cursor: pointer;
+}
+
+/* Mobile Polish & Performance (compact Focus Mode card so tapping outside exits easily!) */
+@media (max-width: 767px) {
+  #journey-progress-hud .hud-glass,
+  header nav,
+  .hud-icon-btn,
+  .hero-contact-pill {
+    backdrop-filter: blur(8px) !important;
+    -webkit-backdrop-filter: blur(8px) !important;
+  }
+
+  #focus-coding-overlay {
+    top: auto !important;
+    bottom: 5.5rem !important;
+    height: 36vh !important;
+    max-height: 290px !important;
+  }
+
+  #focus-coding-overlay .focus-code-body {
+    font-size: 10.5px;
+    padding: 0.65rem 0.85rem;
+  }
+
+  #detail-modal-panel {
+    padding: 1.15rem !important;
+    border-radius: 1.25rem !important;
+  }
+}
+
+/* =====================================================================
+   Unified Centered Depth-Effect Hero (Apple Lock-Screen / Magazine Cover)
+   Works identically on Desktop, Tablets, Foldables & Phones!
+   ===================================================================== */
+.hero-depth-stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  padding: 0;
+}
+
+/* Layer 1: Giant Centered Title BEHIND the Portrait */
+.hero-depth-text-layer {
+  position: absolute !important;
+  top: clamp(4.8rem, 11.5vh, 8.2rem);
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  width: 100%;
+  padding: 0 1rem;
+  z-index: 10 !important;
+  gap: clamp(0.35rem, 1.1vh, 0.85rem);
+}
+
+.hero-depth-text-layer .hero-eyebrow {
+  font-size: clamp(0.62rem, min(2.2vw, 1.5vh), 0.92rem);
+  letter-spacing: clamp(0.12em, 0.35vw, 0.22em);
+  white-space: nowrap;
+}
+
+.hero-depth-title {
+  line-height: 0.84;
+  text-align: center;
+  margin: 0;
+}
+
+.hero-word-my {
+  font-size: clamp(3.3rem, min(14vw, 11vh), 7.8rem);
+  letter-spacing: 0.04em;
+  text-shadow:
+    0 10px 30px rgba(0, 0, 0, 0.58),
+    0 2px 8px rgba(0, 0, 0, 0.48);
+}
+
+.hero-word-journey {
+  font-size: clamp(3.6rem, min(16.5vw, 14.5vh), 10.6rem);
+  /* Calculated spacing so letters span wider than the head & stay 100% readable */
+  letter-spacing: clamp(0.02em, 0.55vw, 0.075em);
+  text-shadow:
+    0 12px 34px rgba(6, 12, 28, 0.62),
+    0 2px 10px rgba(0, 0, 0, 0.45);
+}
+
+/* Layer 2: Portrait Centered IN FRONT of MY JOURNEY (3D Depth!) */
+.hero-depth-portrait-layer {
+  position: absolute !important;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(61vh, 75vh, 80vh);
+  z-index: 20 !important;
+  overflow: hidden;
+}
+
+.hero-depth-portrait-layer .hero-float-portrait {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.hero-depth-portrait-layer .character-frame {
+  height: 100%;
+  width: auto;
+  max-width: min(94vw, 680px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.hero-depth-portrait-layer .character-frame img {
+  height: 100%;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: bottom center;
+}
+
+/* Layer 3: Single Unified CTA Pills + Tagline Centered Over Lower Torso */
+.hero-depth-cta-layer {
+  position: fixed !important;
+  left: 0;
+  right: 0;
+  margin: 0 auto;
+  bottom: clamp(1.35rem, 3.6vh, 2.9rem);
+  z-index: 30 !important;
+  gap: clamp(0.6rem, 1.4vh, 1rem);
+  width: min(94vw, 640px);
+}
+
+.hero-depth-cta-layer .btn-editorial {
+  padding: clamp(0.72rem, 1.3vh, 0.96rem) clamp(1.35rem, 2.8vw, 2.15rem);
+  font-size: clamp(0.7rem, min(2.4vw, 1.35vh), 0.84rem);
+  white-space: nowrap;
+}
+
+.hero-depth-cta-layer .hero-contact-pill {
+  padding: clamp(0.72rem, 1.3vh, 0.96rem) clamp(1.05rem, 2.2vw, 1.55rem);
+  font-size: clamp(0.7rem, min(2.3vw, 1.35vh), 0.82rem);
+  white-space: nowrap;
+}
+
+.hero-depth-tagline {
+  font-size: clamp(0.74rem, min(2.6vw, 1.5vh), 0.98rem);
+  max-width: min(90vw, 560px);
+  text-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.92),
+    0 2px 12px rgba(0, 0, 0, 0.78);
+}
+
+/* Portrait phone fine-tuning so JOURNEY spans cleanly beyond the head */
+@media (max-width: 639px) {
+  .hero-depth-text-layer {
+    top: clamp(4.4rem, 9.5vh, 6.4rem);
+  }
+
+  .hero-word-my {
+    font-size: clamp(2.85rem, 13.5vw, 4.2rem);
+  }
+
+  .hero-word-journey {
+    font-size: clamp(3.1rem, 15.2vw, 4.7rem);
+    letter-spacing: 0.015em;
+  }
+
+  .hero-depth-portrait-layer {
+    height: 64vh;
+  }
+}
+
+/* Portrait tablet bottom dock spacing */
+@media (orientation: portrait) and (min-width: 768px) {
+  #journey-progress-hud {
+    bottom: 1.5rem !important;
+  }
+
+  #mobile-controls {
+    bottom: 6.2rem !important;
+    padding-left: 2rem !important;
+    padding-right: 2rem !important;
+  }
+}

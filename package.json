@@ -1,0 +1,32 @@
+{
+  "name": "mohamed-esam-ellakany-my-journey",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mohamed Esam Ellakany - My Journey",
+  "scripts": {
+    "dev": "vite",
+    "prebuild": "node scripts/sync-certs.mjs --optional",
+    "build": "vite build",
+    "preview": "vite preview",
+    "optimize:char": "node scripts/optimize-character.mjs",
+    "sync:cv": "node scripts/sync-cv.mjs",
+    "sync:certs": "node scripts/sync-certs.mjs"
+  },
+  "dependencies": {
+    "gsap": "^3.15.1",
+    "lucide": "^1.95.0",
+    "motion": "^15.0.3",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "meshoptimizer": "^1.3.0",
+    "sharp": "^0.35.6",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.5"
+  }
+}
