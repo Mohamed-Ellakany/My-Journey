@@ -119,7 +119,9 @@ export class InputManager {
       'wheel',
       (e) => {
         e.preventDefault();
-        this.zoomDelta += e.deltaY * 0.0045;
+        // Laptop trackpad pinch emits e.ctrlKey=true with tiny deltaY; normal scroll uses larger steps
+        const factor = e.ctrlKey ? 0.032 : 0.014;
+        this.zoomDelta += e.deltaY * factor;
       },
       { passive: false }
     );
