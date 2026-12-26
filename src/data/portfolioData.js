@@ -5,7 +5,7 @@ export const PROFILE = {
   subtitle: 'Software Engineer · .NET & Angular',
   tagline:
     'Walk through the milestones, projects, and skills that built my career.',
-  location: 'Kafr El-Shaikh, EG',
+  location: 'Kafr El-Shaikh, EG · Ready to Relocate',
   email: 'mohamedesamellakany33@gmail.com',
   phone: '+20 109 671 0329',
   whatsapp: '201096710329',
@@ -227,7 +227,7 @@ export const STATIONS = [
     collider: { x: 12.0, z: -138, halfW: 5.2, halfD: 4.8, rotY: -Math.PI * 0.32 },
     highlights: [
       { icon: 'award', text: 'ALX, Coursera, Edraak, GDSC, ITI, ITIDA, Orange, Route, RouteUp & Udacity' },
-      { icon: 'folder-tree', text: 'Browse all 16 certificates organized by platform in an interactive tree' }
+      { icon: 'folder-tree', text: 'Browse all 17 certificates organized by platform in an interactive tree' }
     ],
     tags: ['ALX', 'Coursera', 'Edraak', 'GDSC', 'ITI', 'ITIDA', 'Orange', 'Route', 'RouteUp', 'Udacity'],
     projects: [],
@@ -300,8 +300,11 @@ export const TECH_STACK = [
   { name: 'SignalR & Hangfire', category: 'Real-Time & Jobs', color: '#0ea5e9', badge: 'RT' },
   { name: 'Angular', category: 'Frontend SPA', color: '#f43f5e', badge: 'Ng' },
   { name: 'JavaScript', category: 'Language', color: '#f59e0b', badge: 'JS' },
+  { name: 'TypeScript', category: 'Language', color: '#3178c6', badge: 'TS' },
   { name: 'HTML5, CSS3 & Bootstrap', category: 'Frontend UI', color: '#f97316', badge: 'UI' },
   { name: 'SQL Server & SSMS', category: 'Relational DB', color: '#ef4444', badge: 'SQL' },
+  { name: 'PostgreSQL', category: 'Relational DB', color: '#336791', badge: 'PG' },
+  { name: 'MongoDB', category: 'Data Modeling', color: '#47a248', badge: 'MDB' },
   { name: 'NoSQL Databases', category: 'Data Modeling', color: '#14b8a6', badge: 'NoSQL' },
   { name: 'Redis', category: 'Caching', color: '#dc2626', badge: 'Rds' },
   { name: 'Microsoft Semantic Kernel', category: 'AI & LLM Agents', color: '#c084fc', badge: 'AI' },
@@ -383,9 +386,9 @@ export const ACHIEVEMENTS_LIST = [
     badge: 'Top Student · A+'
   },
   {
-    title: '16 Verified Certificates Across 10 Platforms',
-    detail: 'Earned 16 certificates spanning Agile, Soft Skills, UX Design, System Design, Production APIs, and Software Engineering (ALX, Coursera, Edraak, GDSC, ITI, ITIDA, Orange, Route, RouteUp, Udacity).',
-    badge: '16 Certs'
+    title: '17 Verified Certificates Across 10 Platforms',
+    detail: 'Earned 17 certificates spanning Agile, Soft Skills, UX Design, System Design, Production APIs, and Software Engineering (ALX, Coursera, Edraak, GDSC, ITI, ITIDA, Orange, Route, RouteUp, Udacity).',
+    badge: '17 Certs'
   },
   {
     title: 'Software Engineering Internship — Orange Digital Center',

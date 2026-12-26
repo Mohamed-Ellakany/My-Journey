@@ -19,7 +19,7 @@ const PROFILE_AR = {
   title: 'رحلــــــــتى',
   subtitle: 'Software Engineer · .NET & Angular',
   tagline: 'تجول بين المحطات والمشاريع والمهارات التي صنعت مسيرتي.',
-  location: 'كفر الشيخ، مصر'
+  location: 'كفر الشيخ، مصر · جاهز للانتقال'
 };
 
 const STATIONS_AR = {
@@ -116,7 +116,7 @@ const STATIONS_AR = {
     period: 'تطور مستمر',
     highlights: [
       'ALX, Coursera, Edraak, GDSC, ITI, ITIDA, Orange, Route, RouteUp & Udacity',
-      'تصفح جميع الـ 16 شهادة منظمة حسب الجهة في شجرة تفاعلية'
+      'تصفح جميع الـ 17 شهادة منظمة حسب الجهة في شجرة تفاعلية'
     ],
     ctaLabel: 'افتح شجرة الشهادات'
   },
@@ -243,9 +243,9 @@ const ACHIEVEMENTS_AR = [
     badge: 'متفوق · +A'
   },
   {
-    title: '16 شهادة موثقة من 10 جهات',
-    detail: 'إتمام 16 شهادة في Agile والمهارات الشخصية و UX Design و System Design وتطوير Production APIs و Software Engineering عبر (ALX, Coursera, Edraak, GDSC, ITI, ITIDA, Orange, Route, RouteUp, Udacity).',
-    badge: '16 شهادة'
+    title: '17 شهادة موثقة من 10 جهات',
+    detail: 'إتمام 17 شهادة في Agile والمهارات الشخصية و UX Design و System Design وتطوير Production APIs و Software Engineering عبر (ALX, Coursera, Edraak, GDSC, ITI, ITIDA, Orange, Route, RouteUp, Udacity).',
+    badge: '17 شهادة'
   },
   {
     title: 'تدريب Software Engineering — Orange Digital Center',
