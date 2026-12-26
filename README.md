@@ -1,4 +1,4 @@
-# Mohamed Esam Ellakany — Interactive 3D Portfolio (`MY JOURNEY`)
+# Mohamed Ellakany — Interactive Portfolio (`MY JOURNEY`)
 
 An interactive 3D open-world portfolio built with **Three.js**, **Vite**, **Tailwind CSS v4**, **GSAP**, and **Motion** — designed so visitors and recruiters can explore my education, training, projects, certificates, and achievements in one immersive experience.
 
@@ -27,11 +27,3 @@ npm run dev
 npm run sync:cv      # Pulls newest CV PDF from Drive folder
 npm run sync:certs   # Incremental sync for new platform folders & certificates
 ```
-
-## 📦 Build & Deploy (Vercel / Netlify / GitHub Pages)
-```bash
-npm run build
-npm run preview
-```
-- **Vercel / Netlify**: Connect the repository directly (`Build command: npm run build`, `Output directory: dist`). `prebuild` runs `sync:certs` safely in optional mode — it skips automatically when `gdrive` CLI is not installed in CI/cloud environments.
-- Update the canonical URL inside `public/sitemap.xml` and `public/robots.txt` after deploying to your final domain.
